@@ -5,6 +5,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0878bd">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Catracho Móvil">
 <!-- Google Analytics 4 -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-P31EW5YE0F"></script>
 <script>
@@ -24,6 +30,16 @@
 html{scroll-behavior:smooth;scroll-padding-top:58px}
 body{margin:0;background:var(--sky);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.4}
 button,input{font:inherit}
+.install-screen{position:fixed;inset:0;z-index:250;background:linear-gradient(160deg,#0878bd,#073653);display:flex;align-items:center;justify-content:center;padding:22px;color:#fff}
+.install-card{width:min(100%,430px);background:#fff;color:#123247;border-radius:24px;padding:26px 22px;text-align:center;box-shadow:0 18px 55px #001b2d55}
+.install-icon{width:104px;height:104px;object-fit:contain;margin:0 auto 14px}
+.install-card h1{margin:0 0 10px;color:#073653;font-size:27px}
+.install-card p{color:#315b73}
+.install-primary,.install-secondary{width:100%;border:0;border-radius:13px;padding:14px 16px;font-weight:800;font-size:16px;margin-top:10px;cursor:pointer}
+.install-primary{background:#159447;color:#fff}
+.install-secondary{background:#eaf7fd;color:#07558b}
+.install-note{font-size:13px;color:#527083;margin-top:14px}
+body.install-open{overflow:hidden}
 .app{width:min(100%,980px);margin:auto;padding:12px 12px 30px}
 header{background:transparent;border:0;border-radius:16px;padding:0;margin:0 0 12px;box-shadow:none;overflow:visible;text-align:center}
 .logo{display:block;width:100%;height:auto;max-height:210px;object-fit:contain;object-position:center;margin:0 auto;border-radius:14px}
@@ -117,6 +133,17 @@ input[type=search]{width:100%;padding:13px;border:1px solid var(--line);border-r
 </style>
 </head>
 <body>
+
+<section class="install-screen hidden" id="installScreen" aria-label="Instalar Catracho Móvil">
+  <div class="install-card">
+    <img class="install-icon" src="/icon.svg" alt="Catracho Móvil">
+    <h1>¡Catracho Móvil en tu teléfono!</h1>
+    <p>Instalá nuestra aplicación para tener el directorio comercial de Honduras siempre a mano.</p>
+    <button class="install-primary hidden" id="installNow">Instalar Catracho Móvil</button>
+    <p class="install-note" id="installHelp">En Android, si no aparece el botón de instalación, abrí el menú de Chrome (⋮) y elegí “Instalar aplicación” o “Añadir a pantalla principal”. En iPhone: Compartir → Añadir a pantalla de inicio.</p>
+    <button class="install-secondary" id="installContinue">Continuar en el sitio web</button>
+  </div>
+</section>
 
 <div class="banner-zone banner-top"><div class="banner-inner" id="bannerTop"></div></div>
 
@@ -217,6 +244,53 @@ const LOCALITIES=[
 const $=id=>document.getElementById(id);
 let businesses=[],campaigns=[],selectedLocality="",selectedCategory="";
 let topTimer=null,bottomTimer=null;
+let deferredInstallPrompt=null;
+
+function isStandalone(){
+  return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone===true;
+}
+
+function hideInstallScreen(choice){
+  $("installScreen").classList.add("hidden");
+  document.body.classList.remove("install-open");
+  if(choice)localStorage.setItem("cm_install_choice",choice);
+  if(!localStorage.getItem("cm_welcome_closed"))showModal("welcomeModal");
+}
+
+function setupPWAInstall(){
+  const screen=$("installScreen");
+  if(!screen)return;
+
+  window.addEventListener("beforeinstallprompt",event=>{
+    event.preventDefault();
+    deferredInstallPrompt=event;
+    $("installNow").classList.remove("hidden");
+    $("installHelp").textContent="Instalá Catracho Móvil para abrirlo desde su propio icono, como una aplicación.";
+  });
+
+  window.addEventListener("appinstalled",()=>{
+    deferredInstallPrompt=null;
+    hideInstallScreen("installed");
+  });
+
+  $("installNow").addEventListener("click",async()=>{
+    if(!deferredInstallPrompt){
+      $("installHelp").textContent="Si tu navegador no muestra la instalación automática, abrí el menú ⋮ y elegí “Instalar aplicación” o “Añadir a pantalla principal”.";
+      return;
+    }
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt=null;
+    hideInstallScreen("prompted");
+  });
+
+  $("installContinue").addEventListener("click",()=>hideInstallScreen("continued"));
+
+  if(!isStandalone()&&!localStorage.getItem("cm_install_choice")){
+    screen.classList.remove("hidden");
+    document.body.classList.add("install-open");
+  }
+}
 
 const norm=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 const yes=v=>["si","sí","yes","true","1","activo"].includes(norm(v));
@@ -569,7 +643,7 @@ function initWelcome(){
   window.scrollTo({top:0,behavior:"instant"});
   const last=Number(localStorage.getItem("cm_welcome_closed")||0);
 
-  if(Date.now()-last>24*60*60*1000)showModal("welcomeModal");
+  if(Date.now()-last>24*60*60*1000 && $("installScreen").classList.contains("hidden") && !isStandalone())showModal("welcomeModal");
 
   $("welcomeClose").addEventListener("click",()=>{
     localStorage.setItem("cm_welcome_closed",String(Date.now()));
@@ -618,6 +692,10 @@ async function init(){
 }
 
 init();
+setupPWAInstall();
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("/service-worker.js").catch(error=>console.warn("No se pudo registrar el service worker:",error)));
+}
 </script>
 </body>
 </html>
