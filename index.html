@@ -5,6 +5,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0878bd">
+<!-- Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-P31EW5YE0F"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-P31EW5YE0F');
+</script>
 <title>Catracho Móvil | Directorio nacional</title>
 <style>
 :root{
@@ -289,6 +297,7 @@ function showLocalities(){
 
 function selectLocality(name){
   selectedLocality=name;selectedCategory="";
+  gtag('event','select_locality',{locality:name});
   $("currentLocality").textContent=name;
   $("localities").classList.add("hidden");
   $("directory").classList.remove("hidden");
@@ -314,6 +323,7 @@ function renderCategories(){
     btn.textContent=cat;
     btn.addEventListener("click",()=>{
       selectedCategory=selectedCategory===cat?"":cat;
+      if(selectedCategory)gtag('event','select_category',{category:selectedCategory,locality:selectedLocality});
       renderCategories();
       renderResults();
       requestAnimationFrame(()=>$("results").scrollIntoView({behavior:"smooth",block:"start"}));
@@ -387,6 +397,7 @@ function renderResults(){
 }
 
 function openDetail(item){
+  gtag('event','view_business_detail',{business_name:item.negocio||"Negocio",locality:selectedLocality,category:item.categoria||""});
   $("detailName").textContent=item.negocio||"Ficha comercial";
   $("detailDescription").textContent=item.detalle||"";
   $("detailAddress").textContent=item.direccion?"📍 "+item.direccion:"";
