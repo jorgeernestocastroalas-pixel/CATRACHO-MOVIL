@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "Catracho Móvil",
+  "short_name": "Catracho Móvil",
+  "description": "Directorio comercial de Honduras",
+  "lang": "es-HN",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#bfeaff",
+  "theme_color": "#0878bd",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
