@@ -56,7 +56,7 @@ h2{font-size:clamp(19px,4vw,25px);color:var(--navy)}
 .primary,.secondary,.locality-btn,.category-btn,.action-btn{border:0;border-radius:12px;padding:13px 15px;font-weight:800;cursor:pointer}
 .primary{background:var(--blue);color:#fff}.primary:active,.secondary:active,.locality-btn:active{transform:scale(.99)}
 .secondary{background:var(--blue);color:#fff;border:1px solid var(--blue2)}
-.jobs-entry{width:100%;margin-top:10px;background:var(--blue2);color:#fff;border:2px solid #fff}
+.home-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}\n .home-action{width:100%;min-width:0;min-height:58px;height:58px;margin:0;padding:10px 8px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;font-size:clamp(13px,3.5vw,16px);white-space:normal}
 .locality-grid,.category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .locality-btn{background:var(--blue);color:#fff;min-height:58px;border:2px solid #fff}
 .locality-btn small{display:block;color:#e8f8ff;font-weight:600}
@@ -117,12 +117,12 @@ input[type=search]{width:100%;padding:13px;border:1px solid var(--line);border-r
 <section class="panel" id="home">
   <h1>Encontrá lo que necesitás</h1>
   <p class="sub" id="welcomeText">Elegí una localidad para consultar negocios y teléfonos.</p>
-  <div class="row">
-    <button class="primary" id="gpsBtn">📍 Usar mi ubicación</button>
-    <button class="secondary" id="manualBtn">Elegir localidad</button>
+  <div class="home-actions">
+    <button class="primary home-action" id="gpsBtn">📍 Usar mi ubicación</button>
+    <button class="secondary home-action" id="manualBtn">Elegir localidad</button>
+    <button class="secondary home-action" id="jobsBtn">💼 Empleos</button>
+    <button class="secondary home-action" id="domiciliosBtn">🛵 Domicilios</button>
   </div>
-  <button class="secondary jobs-entry" id="jobsBtn">💼 Empleos</button>
-  <button class="secondary jobs-entry" id="domiciliosBtn">🛵 Domicilios</button>
   <div id="gpsStatus" class="status" aria-live="polite"></div>
 </section>
 <section class="panel hidden" id="localities">
