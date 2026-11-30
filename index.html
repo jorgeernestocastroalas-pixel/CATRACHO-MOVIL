@@ -77,6 +77,12 @@ h2{font-size:clamp(19px,4vw,25px);color:var(--navy)}
 #home{scroll-margin-top:60px}
 .biz{background:#fff;border:3px solid #fff;border-radius:15px;padding:16px;box-shadow:0 0 0 2px rgba(7,85,139,.28),0 5px 16px rgba(6,55,82,.20);text-align:center}
 .biz.featured{border:2px solid #e6bd27}
+.domicilio-card{padding:12px;line-height:1.22}
+.domicilio-card h3{margin:0 0 6px;line-height:1.2}
+.domicilio-card p{margin:3px 0;line-height:1.22;font-size:14px}
+.domicilio-card .domicilio-sponsor{margin:4px auto 2px!important;line-height:1.1}
+.domicilio-card .stage-ad{height:50px;min-height:50px;margin:0 auto;flex:0 0 50px}
+.domicilio-card .stage-ad iframe{width:320px;height:50px;max-height:50px}
 .biz h3{margin:0 0 12px;color:var(--navy);font-size:19px;text-align:center}
 .biz .tag{display:inline-block;background:#fff2b9;color:#6b5100;border-radius:20px;padding:3px 9px;font-size:12px;font-weight:800;margin-bottom:8px}
 .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;width:100%}
@@ -255,16 +261,17 @@ function renderDomicilios(place){
  $("domiciliosResults").innerHTML="";const rows=domicilios.filter(d=>active(d)&&norm(domicilioPlace(d))===norm(place));
  const heading=document.createElement("h3");heading.textContent=place;$("domiciliosResults").appendChild(heading);
  if(!rows.length){$("domiciliosResults").innerHTML+="<p>No hay prestadores activos en esta localidad.</p>";return}
- rows.forEach(d=>{const card=document.createElement("article");card.className="biz";
+ rows.forEach(d=>{const card=document.createElement("article");card.className="biz domicilio-card";
  const h=document.createElement("h3");h.textContent=d.nombre_del_prestador||"Prestador";card.appendChild(h);
  const service=document.createElement("p");service.textContent=d.servicio_ofrecido||"";card.appendChild(service);
  const hours=document.createElement("p");hours.textContent=d.horario_de_atencion||"";card.appendChild(hours);
  const address=document.createElement("p");address.textContent=d.direccion_o_punto_de_referencia||d.barrio_colonia_sector||"";card.appendChild(address);
- const sponsor=document.createElement("div");sponsor.className="domicilio-sponsor";sponsor.style.cssText="margin:10px auto 8px;text-align:center;font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--navy)";sponsor.textContent="PATROCINADOR";card.appendChild(sponsor);
- const sponsorAd=document.createElement("div");sponsorAd.className="stage-ad";sponsorAd.style.cssText="height:50px;min-height:50px;margin:4px auto 10px";card.appendChild(sponsorAd);mountAdsterra(sponsorAd,false);
  const actions=document.createElement("div");actions.className="actions";
  const phone=d.whatsapp||d.telefono;if(phone){const call=document.createElement("a");call.className="action-btn";call.href="tel:"+String(d.telefono||phone).replace(/\\D/g,"");call.textContent="Llamar";actions.appendChild(call);const wa=document.createElement("a");wa.className="action-btn wa";wa.href=waUrl(phone);wa.target="_blank";wa.rel="noopener";wa.textContent="WhatsApp";actions.appendChild(wa)}
- card.appendChild(actions);$("domiciliosResults").appendChild(card)})
+ card.appendChild(actions);
+ const sponsor=document.createElement("div");sponsor.className="domicilio-sponsor";sponsor.style.cssText="text-align:center;font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--navy)";sponsor.textContent="PATROCINADOR";card.appendChild(sponsor);
+ const sponsorAd=document.createElement("div");sponsorAd.className="stage-ad";sponsorAd.style.cssText="height:50px;min-height:50px;margin:0 auto";card.appendChild(sponsorAd);mountAdsterra(sponsorAd,false);
+ $("domiciliosResults").appendChild(card)})
 }
 function showJobs(){ $("domiciliosAd").classList.add("hidden");$("localitiesAd").classList.add("hidden");$("categoriesAd").classList.add("hidden");$("localities").classList.add("hidden");$("directory").classList.add("hidden");$("jobsPanel").classList.remove("hidden");$("jobsPanel").scrollIntoView({behavior:"smooth",block:"start"});gtag("event","open_jobs_section");}
 function showLocalities(){$("jobsPanel").classList.add("hidden");$("domiciliosAd").classList.add("hidden");$("domiciliosPanel").classList.add("hidden");$("categoriesAd").classList.add("hidden");$("localitiesAd").classList.remove("hidden");$("localities").classList.remove("hidden");$("directory").classList.add("hidden");mountAdsterra($("localitiesAd"),false);$("localityGrid").innerHTML="";LOCALITIES.filter(([name])=>businesses.some(row=>validNow(row)&&inLocality(row,name))).forEach(([name])=>{const b=document.createElement("button");b.className="locality-btn";b.textContent=name;b.addEventListener("click",()=>selectLocality(name));$("localityGrid").appendChild(b)});$("localities").scrollIntoView({behavior:"smooth",block:"start"})}
