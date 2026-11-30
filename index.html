@@ -94,6 +94,8 @@ input[type=search]{width:100%;padding:13px;border:1px solid var(--line);border-r
 .notice{background:#fff9df;border:1px solid #f0d778;padding:12px;border-radius:12px}
 .detail-ad{width:100%;min-height:50px;display:flex;justify-content:center;align-items:center;overflow:hidden;margin:16px auto}
 .detail-ad iframe{display:block;width:320px;height:50px;max-width:100%;border:0}
+.stage-ad{width:100%;min-height:58px;display:flex;align-items:center;justify-content:center;margin:8px auto 14px;overflow:hidden}
+.stage-ad iframe{display:block;width:320px;height:50px;max-width:100%;border:0}
 @media(max-width:380px){.actions{gap:5px}.action-btn{font-size:12px;padding:11px 4px}.action-btn.detail{width:calc((100% - 5px)/2)}}
 @media(min-width:650px){.locality-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.business-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -128,6 +130,7 @@ input[type=search]{width:100%;padding:13px;border:1px solid var(--line);border-r
 <section class="panel hidden" id="localities">
   <h2>Localidades</h2>
   <p class="sub">Seleccioná la zona comercial que querés consultar.</p>
+  <div class="stage-ad" id="localitiesAd" aria-label="Publicidad"></div>
   <div class="locality-grid" id="localityGrid"></div>
 </section>
 <section class="panel hidden" id="domiciliosPanel">
@@ -152,8 +155,10 @@ input[type=search]{width:100%;padding:13px;border:1px solid var(--line);border-r
     <div><h1 id="currentLocality">Localidad</h1><p class="sub">Directorio comercial</p></div>
     <button class="secondary" id="changeLocality">Cambiar localidad</button>
   </div>
+  <div class="stage-ad" id="categoriesAd" aria-label="Publicidad"></div>
   <div class="category-grid" id="categoryGrid"></div>
   <div id="results" class="hidden">
+    <div class="stage-ad" id="resultsAd" aria-label="Publicidad"></div>
     <div class="toolbar"><button class="secondary" id="clearCategory">Ver todas las categorías</button></div>
     <h2 id="resultsTitle">Comercios</h2>
     <div class="business-list" id="businessList"></div>
@@ -256,8 +261,8 @@ function renderDomicilios(place){
  card.appendChild(actions);$("domiciliosResults").appendChild(card)})
 }
 function showJobs(){ $("localities").classList.add("hidden");$("directory").classList.add("hidden");$("jobsPanel").classList.remove("hidden");$("jobsPanel").scrollIntoView({behavior:"smooth",block:"start"});gtag("event","open_jobs_section");}
-function showLocalities(){$("jobsPanel").classList.add("hidden");$("localities").classList.remove("hidden");$("directory").classList.add("hidden");$("localityGrid").innerHTML="";LOCALITIES.filter(([name])=>businesses.some(row=>validNow(row)&&inLocality(row,name))).forEach(([name])=>{const b=document.createElement("button");b.className="locality-btn";b.textContent=name;b.addEventListener("click",()=>selectLocality(name));$("localityGrid").appendChild(b)});$("localities").scrollIntoView({behavior:"smooth",block:"start"})}
-function selectLocality(name){selectedLocality=name;selectedCategory="";gtag("event","select_locality",{locality:name});$("currentLocality").textContent=name;$("localities").classList.add("hidden");$("directory").classList.remove("hidden");$("results").classList.add("hidden");renderCategories();updateBanners();$("directory").scrollIntoView({behavior:"smooth",block:"start"})}
+function showLocalities(){$("jobsPanel").classList.add("hidden");$("domiciliosPanel").classList.add("hidden");$("localities").classList.remove("hidden");$("directory").classList.add("hidden");mountAdsterra($("localitiesAd"),false);$("localityGrid").innerHTML="";LOCALITIES.filter(([name])=>businesses.some(row=>validNow(row)&&inLocality(row,name))).forEach(([name])=>{const b=document.createElement("button");b.className="locality-btn";b.textContent=name;b.addEventListener("click",()=>selectLocality(name));$("localityGrid").appendChild(b)});$("localities").scrollIntoView({behavior:"smooth",block:"start"})}
+function selectLocality(name){selectedLocality=name;selectedCategory="";gtag("event","select_locality",{locality:name});$("currentLocality").textContent=name;$("localities").classList.add("hidden");$("directory").classList.remove("hidden");$("results").classList.add("hidden");mountAdsterra($("categoriesAd"),false);renderCategories();updateBanners();$("directory").scrollIntoView({behavior:"smooth",block:"start"})}
 function renderCategories(){
  const cats=[...new Set(businesses.filter(b=>validNow(b)&&inLocality(b,selectedLocality)).map(b=>b.categoria).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es",{sensitivity:"base"}));
  $("categoryGrid").innerHTML="";
@@ -265,6 +270,7 @@ function renderCategories(){
  cats.forEach(cat=>{const btn=document.createElement("button");btn.className="category-btn"+(selectedCategory===cat?" active":"");btn.textContent=cat;btn.addEventListener("click",()=>{selectedCategory=selectedCategory===cat?"":cat;if(selectedCategory)gtag("event","select_category",{category:selectedCategory,locality:selectedLocality});renderCategories();renderResults();requestAnimationFrame(()=>$("results").scrollIntoView({behavior:"smooth",block:"start"}))});$("categoryGrid").appendChild(btn)})
 }
 function renderResults(){
+ mountAdsterra($("resultsAd"),false);
  const rows=businesses.filter(b=>validNow(b)&&inLocality(b,selectedLocality)&&(!selectedCategory||b.categoria===selectedCategory));
  rows.sort((a,b)=>(yes(b.destacado)?1:0)-(yes(a.destacado)?1:0)||String(a.negocio).localeCompare(String(b.negocio),"es"));
  $("results").classList.remove("hidden");$("resultsTitle").textContent=(selectedCategory||"Todos los negocios")+ ` (${rows.length})`;$("businessList").innerHTML="";
@@ -288,10 +294,12 @@ function openDetail(item){
 }
 function bannerMatches(banner,position){return validNow(banner)&&norm(banner.posicion)===norm(position)&&inLocality(banner,selectedLocality)}
 function mountAdsterra(container,scaled=true){
- container.innerHTML="";const key=CFG.adsterra320x50Key;if(!key)return;
- const frame=document.createElement("iframe");frame.width="320";frame.height="50";frame.title="Publicidad Adsterra";frame.scrolling="no";frame.style.width="320px";frame.style.height="50px";frame.style.border="0";
+ if(!container)return;container.innerHTML="";const key=CFG.adsterra320x50Key;if(!key)return;
+ const frame=document.createElement("iframe");frame.width="320";frame.height="50";frame.title="Publicidad";frame.scrolling="no";frame.style.width="320px";frame.style.height="50px";frame.style.maxWidth="100%";frame.style.border="0";
  if(scaled){frame.style.transform="scale(.80)";frame.style.transformOrigin="center center"}else frame.style.transform="none";
- const base=CFG.adsterraSrcBase;frame.srcdoc=`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;width:320px;height:50px;overflow:hidden"><script>atOptions={'key':'${key}','format':'iframe','height':50,'width':320,'params':{}};<\\/script><script src="${base}${key}"><\\/script></body></html>`;container.appendChild(frame)
+ frame.srcdoc='<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;width:320px;height:50px;overflow:hidden"></body></html>';
+ frame.addEventListener("load",()=>{try{const doc=frame.contentDocument;if(!doc)return;const options=doc.createElement("script");options.textContent="var atOptions = "+JSON.stringify({key,format:"iframe",height:50,width:320,params:{}})+";";const ad=doc.createElement("script");ad.async=true;ad.setAttribute("data-cfasync","false");ad.src=CFG.adsterraSrcBase+key;doc.head.appendChild(options);doc.body.appendChild(ad)}catch(error){console.warn("No se pudo iniciar el anuncio:",error)}},{once:true});
+ container.appendChild(frame)
 }
 function bannerElement(container,banner){
  container.innerHTML="";if(!banner)return;const imageUrl=banner.url_imagen||banner.imagen_url||"";if(!imageUrl)return;
