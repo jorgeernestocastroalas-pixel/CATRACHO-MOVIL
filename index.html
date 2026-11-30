@@ -218,6 +218,7 @@ const LOCALITIES=[
 ];
 const $=id=>document.getElementById(id);
 let businesses=[],campaigns=[],domicilios=[],selectedLocality="",selectedCategory="";
+let domicilioVisitOffset=0;
 let topTimer=null,bottomTimer=null,deferredInstallPrompt=null;
 function isStandalone(){return window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true}
 function hideInstallScreen(choice){$("installScreen").classList.add("hidden");document.body.classList.remove("install-open");if(choice)localStorage.setItem("cm_install_choice",choice);if(!localStorage.getItem("cm_welcome_closed"))showModal("welcomeModal")}
@@ -249,6 +250,8 @@ function waUrl(phone,message=""){const digits=String(phone||"").replace(/\D/g,""
 function showModal(id){$(id).classList.add("open")}
 function hideModal(id){$(id).classList.remove("open")}
 function showDomicilios(){
+ domicilioVisitOffset=(Number(localStorage.getItem("cm_domicilio_visit_offset")||0)+1)%Math.max(domicilios.length,1);
+ localStorage.setItem("cm_domicilio_visit_offset",String(domicilioVisitOffset));
  $("jobsPanel").classList.add("hidden");$("localities").classList.add("hidden");$("localitiesAd").classList.add("hidden");$("directory").classList.add("hidden");$("categoriesAd").classList.add("hidden");
  $("domiciliosAd").classList.remove("hidden");mountAdsterra($("domiciliosAd"),false);
  $("domiciliosPanel").classList.remove("hidden");$("domiciliosLocalities").innerHTML="";$("domiciliosResults").innerHTML="";
@@ -259,6 +262,7 @@ function showDomicilios(){
 }
 function renderDomicilios(place){
  $("domiciliosResults").innerHTML="";const rows=domicilios.filter(d=>active(d)&&norm(domicilioPlace(d))===norm(place));
+ if(rows.length>1){const offset=domicilioVisitOffset%rows.length;rows.push(...rows.splice(0,offset))}
  const heading=document.createElement("h3");heading.textContent=place;$("domiciliosResults").appendChild(heading);
  if(!rows.length){$("domiciliosResults").innerHTML+="<p>No hay prestadores activos en esta localidad.</p>";return}
  rows.forEach(d=>{const card=document.createElement("article");card.className="biz domicilio-card";
