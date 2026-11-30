@@ -268,8 +268,10 @@ function renderDomicilios(place){
  rows.forEach(d=>{const card=document.createElement("article");card.className="biz domicilio-card";
  const h=document.createElement("h3");h.textContent=d.nombre_del_prestador||"Prestador";card.appendChild(h);
  const service=document.createElement("p");service.textContent=d.servicio_ofrecido||"";card.appendChild(service);
+ const municipio=String(d["municipio_(opcional)"]||d.municipio||"").trim();if(municipio){const p=document.createElement("p");p.textContent="Municipio: "+municipio;card.appendChild(p)}
+ const barrio=String(d["barrio_/_colonia_/_sector"]||d.barrio_colonia_sector||d.barrio||d.colonia||d.sector||"").trim();if(barrio){const p=document.createElement("p");p.textContent="Barrio / colonia / sector: "+barrio;card.appendChild(p)}
  const hours=document.createElement("p");hours.textContent=d.horario_de_atencion||"";card.appendChild(hours);
- const address=document.createElement("p");address.textContent=d.direccion_o_punto_de_referencia||d.barrio_colonia_sector||"";card.appendChild(address);
+ const address=document.createElement("p");address.textContent=d.direccion_o_punto_de_referencia||"";card.appendChild(address);
  const actions=document.createElement("div");actions.className="actions";
  const phone=d.whatsapp||d.telefono;if(phone){const call=document.createElement("a");call.className="action-btn";call.href="tel:"+String(d.telefono||phone).replace(/\\D/g,"");call.textContent="Llamar";actions.appendChild(call);const wa=document.createElement("a");wa.className="action-btn wa";wa.href=waUrl(phone);wa.target="_blank";wa.rel="noopener";wa.textContent="WhatsApp";actions.appendChild(wa)}
  card.appendChild(actions);
