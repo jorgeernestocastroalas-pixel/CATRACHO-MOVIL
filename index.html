@@ -99,10 +99,10 @@ footer a{display:flex;justify-content:center;align-items:center;text-align:cente
 .close{float:right;border:0;background:#eaf7fd;color:var(--blue2);border-radius:9px;padding:8px 12px;font-weight:900}
 input[type=search]{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;margin:8px 0}
 .notice{background:#fff9df;border:1px solid #f0d778;padding:12px;border-radius:12px}
-.detail-ad{width:100%;min-height:50px;display:flex;justify-content:center;align-items:center;overflow:hidden;margin:16px auto}
-.detail-ad iframe{display:block;width:320px;height:50px;max-width:100%;border:0}
-.stage-ad{width:100%;height:50px;min-height:50px;display:flex;align-items:center;justify-content:center;margin:4px auto 8px;overflow:hidden}
-.stage-ad iframe{display:block;width:320px;height:50px;max-width:100%;border:0}
+.detail-ad,.stage-ad{width:100%;height:50px;min-height:50px;max-height:50px;flex:0 0 50px;display:flex;justify-content:center;align-items:center;overflow:hidden;padding:0}
+.detail-ad{margin:8px auto}
+.stage-ad{margin:4px auto}
+.detail-ad iframe,.stage-ad iframe{display:block;width:320px;height:50px;max-width:100%;max-height:50px;border:0}
 @media(max-width:380px){.actions{gap:5px}.action-btn{font-size:12px;padding:11px 4px}.action-btn.detail{width:calc((100% - 5px)/2)}}
 @media(min-width:650px){.locality-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.business-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -311,7 +311,7 @@ function bannerMatches(banner,position){return validNow(banner)&&norm(banner.pos
 function mountAdsterra(container,scaled=true){
  if(!container)return;container.innerHTML="";const key=CFG.adsterra320x50Key;if(!key)return;
  const frame=document.createElement("iframe");frame.width="320";frame.height="50";frame.title="Publicidad";frame.scrolling="no";frame.style.width="320px";frame.style.height="50px";frame.style.maxWidth="100%";frame.style.border="0";
- if(scaled){frame.style.transform="scale(.80)";frame.style.transformOrigin="center center"}else frame.style.transform="none";
+ frame.style.transform="scale(.80)";frame.style.transformOrigin="center center";
  frame.srcdoc='<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;width:320px;height:50px;overflow:hidden"></body></html>';
  frame.addEventListener("load",()=>{try{const doc=frame.contentDocument;if(!doc)return;const options=doc.createElement("script");options.textContent="var atOptions = "+JSON.stringify({key,format:"iframe",height:50,width:320,params:{}})+";";const ad=doc.createElement("script");ad.async=true;ad.setAttribute("data-cfasync","false");ad.src=CFG.adsterraSrcBase+key;doc.head.appendChild(options);doc.body.appendChild(ad)}catch(error){console.warn("No se pudo iniciar el anuncio:",error)}},{once:true});
  container.appendChild(frame)
