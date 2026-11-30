@@ -121,13 +121,20 @@ input[type=search]{width:100%;padding:13px;border:1px solid var(--line);border-r
     <button class="primary" id="gpsBtn">📍 Usar mi ubicación</button>
     <button class="secondary" id="manualBtn">Elegir localidad</button>
   </div>
-  <button class="secondary jobs-entry" id="jobsBtn">💼 Empleos · Boletines comerciales</button>
+  <button class="secondary jobs-entry" id="jobsBtn">💼 Empleos</button>
+  <button class="secondary jobs-entry" id="domiciliosBtn">🛵 Domicilios</button>
   <div id="gpsStatus" class="status" aria-live="polite"></div>
 </section>
 <section class="panel hidden" id="localities">
   <h2>Localidades</h2>
   <p class="sub">Seleccioná la zona comercial que querés consultar.</p>
   <div class="locality-grid" id="localityGrid"></div>
+</section>
+<section class="panel hidden" id="domiciliosPanel">
+  <div class="row"><div><h2>Domicilios</h2><p class="sub">Elegí tu localidad para encontrar prestadores.</p></div><button class="secondary" id="domiciliosBack">Volver</button></div>
+  <div class="locality-grid" id="domiciliosLocalities"></div>
+  <div id="domiciliosResults" class="business-list"></div>
+  <p class="status" id="domiciliosStatus"></p>
 </section>
 <section class="panel hidden" id="jobsPanel">
   <div class="row">
@@ -196,7 +203,7 @@ const LOCALITIES=[
   ["Tegucigalpa","tegucigalpa"],["Yoro","yoro"]
 ];
 const $=id=>document.getElementById(id);
-let businesses=[],campaigns=[],selectedLocality="",selectedCategory="";
+let businesses=[],campaigns=[],domicilios=[],selectedLocality="",selectedCategory="";
 let topTimer=null,bottomTimer=null,deferredInstallPrompt=null;
 function isStandalone(){return window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true}
 function hideInstallScreen(choice){$("installScreen").classList.add("hidden");document.body.classList.remove("install-open");if(choice)localStorage.setItem("cm_install_choice",choice);if(!localStorage.getItem("cm_welcome_closed"))showModal("welcomeModal")}
@@ -226,6 +233,27 @@ function validNow(row){if(!active(row))return false;const today=new Date();today
 function waUrl(phone,message=""){const digits=String(phone||"").replace(/\D/g,"");return "https://wa.me/"+digits+(message?"?text="+encodeURIComponent(message):"")}
 function showModal(id){$(id).classList.add("open")}
 function hideModal(id){$(id).classList.remove("open")}
+function showDomicilios(){
+ $("jobsPanel").classList.add("hidden");$("localities").classList.add("hidden");$("directory").classList.add("hidden");
+ $("domiciliosPanel").classList.remove("hidden");$("domiciliosLocalities").innerHTML="";
+ const places=[...new Set(domicilios.filter(d=>norm(d.estado)==="activo").map(d=>d.localidad).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
+ if(!places.length){$("domiciliosStatus").textContent="No hay prestadores activos todavía. Revisá que la hoja Domicilios esté compartida como lector y que tenga registros.";return}
+ $("domiciliosStatus").textContent="";places.forEach(place=>{const b=document.createElement("button");b.className="locality-btn";b.textContent=place;b.addEventListener("click",()=>renderDomicilios(place));$("domiciliosLocalities").appendChild(b)});
+ $("domiciliosPanel").scrollIntoView({behavior:"smooth",block:"start"});gtag("event","open_domicilios_section");
+}
+function renderDomicilios(place){
+ $("domiciliosResults").innerHTML="";const rows=domicilios.filter(d=>norm(d.estado)==="activo"&&norm(d.localidad)===norm(place));
+ const heading=document.createElement("h3");heading.textContent=place;$("domiciliosResults").appendChild(heading);
+ if(!rows.length){$("domiciliosResults").innerHTML+="<p>No hay prestadores activos en esta localidad.</p>";return}
+ rows.forEach(d=>{const card=document.createElement("article");card.className="biz";
+ const h=document.createElement("h3");h.textContent=d.nombre_del_prestador||"Prestador";card.appendChild(h);
+ const service=document.createElement("p");service.textContent=d.servicio_ofrecido||"";card.appendChild(service);
+ const hours=document.createElement("p");hours.textContent=d.horario_de_atencion||"";card.appendChild(hours);
+ const address=document.createElement("p");address.textContent=d.direccion_o_punto_de_referencia||d.barrio_colonia_sector||"";card.appendChild(address);
+ const actions=document.createElement("div");actions.className="actions";
+ const phone=d.whatsapp||d.telefono;if(phone){const call=document.createElement("a");call.className="action-btn";call.href="tel:"+String(d.telefono||phone).replace(/\\D/g,"");call.textContent="Llamar";actions.appendChild(call);const wa=document.createElement("a");wa.className="action-btn wa";wa.href=waUrl(phone);wa.target="_blank";wa.rel="noopener";wa.textContent="WhatsApp";actions.appendChild(wa)}
+ card.appendChild(actions);$("domiciliosResults").appendChild(card)})
+}
 function showJobs(){ $("localities").classList.add("hidden");$("directory").classList.add("hidden");$("jobsPanel").classList.remove("hidden");$("jobsPanel").scrollIntoView({behavior:"smooth",block:"start"});gtag("event","open_jobs_section");}
 function showLocalities(){$("jobsPanel").classList.add("hidden");$("localities").classList.remove("hidden");$("directory").classList.add("hidden");$("localityGrid").innerHTML="";LOCALITIES.filter(([name])=>businesses.some(row=>validNow(row)&&inLocality(row,name))).forEach(([name])=>{const b=document.createElement("button");b.className="locality-btn";b.textContent=name;b.addEventListener("click",()=>selectLocality(name));$("localityGrid").appendChild(b)});$("localities").scrollIntoView({behavior:"smooth",block:"start"})}
 function selectLocality(name){selectedLocality=name;selectedCategory="";gtag("event","select_locality",{locality:name});$("currentLocality").textContent=name;$("localities").classList.add("hidden");$("directory").classList.remove("hidden");$("results").classList.add("hidden");renderCategories();updateBanners();$("directory").scrollIntoView({behavior:"smooth",block:"start"})}
@@ -296,13 +324,13 @@ function initWelcome(){
 }
 async function init(){
  $("manualBtn").addEventListener("click",showLocalities);$("gpsBtn").addEventListener("click",findLocalityByGPS);$("changeLocality").addEventListener("click",showLocalities);
- $("jobsBtn").addEventListener("click",showJobs);
+ $("jobsBtn").addEventListener("click",showJobs);\n $("domiciliosBtn").addEventListener("click",showDomicilios);\n $("domiciliosBack").addEventListener("click",()=>{$("domiciliosPanel").classList.add("hidden");window.scrollTo({top:0,behavior:"smooth"})});
  $("jobsBack").addEventListener("click",()=>{$("jobsPanel").classList.add("hidden");window.scrollTo({top:0,behavior:"smooth"})});
  $("clearCategory").addEventListener("click",()=>{selectedCategory="";renderCategories();$("results").classList.add("hidden")});
  $("detailClose").addEventListener("click",()=>hideModal("detailModal"));
  $("detailModal").addEventListener("click",e=>{if(e.target.id==="detailModal")hideModal("detailModal")});
  $("advertiseLink").href=waUrl(CFG.adminWhatsApp,CFG.adminMessage);
- try{[businesses,campaigns]=await Promise.all([fetchSheet(CFG.directorio),fetchSheet(CFG.banners)]);$("gpsStatus").textContent=""}
+ try{[businesses,campaigns,domicilios]=await Promise.all([fetchSheet(CFG.directorio),fetchSheet(CFG.banners),fetchSheet(CFG.domicilios)]);$("gpsStatus").textContent=""}
  catch(e){$("gpsStatus").textContent="No se pudieron cargar los datos. Revisá que las hojas estén compartidas como “Cualquier persona con el enlace: lector”. Detalle: "+e.message}
  updateBanners();initWelcome()
 }
