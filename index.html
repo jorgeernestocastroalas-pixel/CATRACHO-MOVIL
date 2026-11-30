@@ -346,7 +346,6 @@ async function init(){
    $("domiciliosStatus").textContent="La sección Domicilios no pudo cargar sus datos. Revisá que la hoja Domicilios esté compartida como lector.";
   }
   updateBanners();initWelcome()
- updateBanners();initWelcome()
 }
 init();setupPWAInstall();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/service-worker.js").catch(error=>console.warn("No se pudo registrar el service worker:",error)))}
