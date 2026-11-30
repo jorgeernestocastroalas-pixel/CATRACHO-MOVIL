@@ -325,14 +325,27 @@ function initWelcome(){
 }
 async function init(){
  $("manualBtn").addEventListener("click",showLocalities);$("gpsBtn").addEventListener("click",findLocalityByGPS);$("changeLocality").addEventListener("click",showLocalities);
- $("jobsBtn").addEventListener("click",showJobs);\n $("domiciliosBtn").addEventListener("click",showDomicilios);\n $("domiciliosBack").addEventListener("click",()=>{$("domiciliosPanel").classList.add("hidden");window.scrollTo({top:0,behavior:"smooth"})});
+  $("jobsBtn").addEventListener("click",showJobs);
+  $("domiciliosBtn").addEventListener("click",showDomicilios);
+  $("domiciliosBack").addEventListener("click",()=>{$("domiciliosPanel").classList.add("hidden");window.scrollTo({top:0,behavior:"smooth"})});
  $("jobsBack").addEventListener("click",()=>{$("jobsPanel").classList.add("hidden");window.scrollTo({top:0,behavior:"smooth"})});
  $("clearCategory").addEventListener("click",()=>{selectedCategory="";renderCategories();$("results").classList.add("hidden")});
  $("detailClose").addEventListener("click",()=>hideModal("detailModal"));
  $("detailModal").addEventListener("click",e=>{if(e.target.id==="detailModal")hideModal("detailModal")});
  $("advertiseLink").href=waUrl(CFG.adminWhatsApp,CFG.adminMessage);
- try{[businesses,campaigns,domicilios]=await Promise.all([fetchSheet(CFG.directorio),fetchSheet(CFG.banners),fetchSheet(CFG.domicilios)]);$("gpsStatus").textContent=""}
- catch(e){$("gpsStatus").textContent="No se pudieron cargar los datos. Revisá que las hojas estén compartidas como “Cualquier persona con el enlace: lector”. Detalle: "+e.message}
+  try{
+   [businesses,campaigns]=await Promise.all([fetchSheet(CFG.directorio),fetchSheet(CFG.banners)]);
+   $("gpsStatus").textContent="";
+  }catch(e){
+   $("gpsStatus").textContent="No se pudieron cargar los negocios y anuncios. Revisá que las hojas estén compartidas como “Cualquier persona con el enlace: lector”. Detalle: "+e.message;
+  }
+  try{
+   domicilios=await fetchSheet(CFG.domicilios);
+   $("domiciliosStatus").textContent="";
+  }catch(e){
+   $("domiciliosStatus").textContent="La sección Domicilios no pudo cargar sus datos. Revisá que la hoja Domicilios esté compartida como lector.";
+  }
+  updateBanners();initWelcome()
  updateBanners();initWelcome()
 }
 init();setupPWAInstall();
