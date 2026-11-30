@@ -1,4 +1,4 @@
-const CACHE_NAME = "catracho-movil-shell-v1";
+const CACHE_NAME = "catracho-movil-shell-v2";
 const APP_SHELL = ["/", "/manifest.json", "/icon.svg"];
 
 self.addEventListener("install", event => {
