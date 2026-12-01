@@ -142,7 +142,7 @@ input[type=search]{width:100%;padding:13px;border:1px solid var(--line);border-r
 </section>
 <div class="stage-ad hidden" id="domiciliosAd" aria-label="Publicidad"></div>
 <section class="panel hidden" id="domiciliosPanel">
-  <div class="row"><div><h2>Domicilios</h2><p class="sub">Elegí tu localidad para encontrar prestadores.</p></div><button class="secondary" id="domiciliosBack">Volver</button></div>
+  <div class="row"><div><h2>Domicilios</h2><p class="sub">Elegí tu localidad para consultar los servicios disponibles.</p></div><button class="secondary" id="domiciliosBack">Volver</button></div>
   <div class="locality-grid" id="domiciliosLocalities"></div>
   <div id="domiciliosResults" class="business-list"></div>
   <p class="status" id="domiciliosStatus"></p>
@@ -191,6 +191,7 @@ input[type=search]{width:100%;padding:13px;border:1px solid var(--line);border-r
   <div class="modal-card">
     <button class="close" id="detailClose">✕</button>
     <h2 id="detailName"></h2><p id="detailDescription"></p><p id="detailAddress"></p>
+    <p id="detailExtra" style="white-space:pre-line;margin:8px 0"></p><p id="detailSponsor" style="text-align:center;font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--navy);margin:8px 0 2px">PATROCINADOR</p>
     <div class="detail-ad" id="detailAd"></div>
     <div class="actions" id="detailActions"></div>
   </div>
@@ -264,20 +265,8 @@ function renderDomicilios(place){
  $("domiciliosResults").innerHTML="";const rows=domicilios.filter(d=>active(d)&&norm(domicilioPlace(d))===norm(place));
  if(rows.length>1){const offset=domicilioVisitOffset%rows.length;rows.push(...rows.splice(0,offset))}
  const heading=document.createElement("h3");heading.textContent=place;$("domiciliosResults").appendChild(heading);
- if(!rows.length){$("domiciliosResults").innerHTML+="<p>No hay prestadores activos en esta localidad.</p>";return}
- rows.forEach(d=>{const card=document.createElement("article");card.className="biz domicilio-card";
- const h=document.createElement("h3");h.textContent=d.nombre_del_prestador||"Prestador";card.appendChild(h);
- const service=document.createElement("p");service.textContent=d.servicio_ofrecido||"";card.appendChild(service);
- const municipio=String(d["municipio_(opcional)"]||d.municipio||"").trim();if(municipio){const p=document.createElement("p");p.textContent="Municipio: "+municipio;card.appendChild(p)}
- const barrio=String(d["barrio_/_colonia_/_sector"]||d.barrio_colonia_sector||d.barrio||d.colonia||d.sector||"").trim();if(barrio){const p=document.createElement("p");p.textContent="Barrio / colonia / sector: "+barrio;card.appendChild(p)}
- const hours=document.createElement("p");hours.textContent=d.horario_de_atencion||"";card.appendChild(hours);
- const address=document.createElement("p");address.textContent=d.direccion_o_punto_de_referencia||"";card.appendChild(address);
- const actions=document.createElement("div");actions.className="actions";
- const phone=d.whatsapp||d.telefono;if(phone){const call=document.createElement("a");call.className="action-btn";call.href="tel:"+String(d.telefono||phone).replace(/\\D/g,"");call.textContent="Llamar";actions.appendChild(call);const wa=document.createElement("a");wa.className="action-btn wa";wa.href=waUrl(phone);wa.target="_blank";wa.rel="noopener";wa.textContent="WhatsApp";actions.appendChild(wa)}
- card.appendChild(actions);
- const sponsor=document.createElement("div");sponsor.className="domicilio-sponsor";sponsor.style.cssText="text-align:center;font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--navy)";sponsor.textContent="PATROCINADOR";card.appendChild(sponsor);
- const sponsorAd=document.createElement("div");sponsorAd.className="stage-ad";sponsorAd.style.cssText="height:50px;min-height:50px;margin:0 auto";card.appendChild(sponsorAd);mountAdsterra(sponsorAd,false);
- $("domiciliosResults").appendChild(card)})
+ if(!rows.length){$("domiciliosResults").innerHTML+="<p>No hay servicios a domicilio activos en esta localidad.</p>";return}
+ rows.forEach(d=>{const b=document.createElement("button");b.className="locality-btn";b.style.width="100%";b.style.textAlign="left";b.textContent=d.nombre_del_prestador||"Servicio a domicilio";b.addEventListener("click",()=>openDomicilioDetail(d));$("domiciliosResults").appendChild(b)})
 }
 function showJobs(){ $("domiciliosAd").classList.add("hidden");$("localitiesAd").classList.add("hidden");$("categoriesAd").classList.add("hidden");$("localities").classList.add("hidden");$("directory").classList.add("hidden");$("jobsPanel").classList.remove("hidden");$("jobsPanel").scrollIntoView({behavior:"smooth",block:"start"});gtag("event","open_jobs_section");}
 function showLocalities(){$("jobsPanel").classList.add("hidden");$("domiciliosAd").classList.add("hidden");$("domiciliosPanel").classList.add("hidden");$("categoriesAd").classList.add("hidden");$("localitiesAd").classList.remove("hidden");$("localities").classList.remove("hidden");$("directory").classList.add("hidden");mountAdsterra($("localitiesAd"),false);$("localityGrid").innerHTML="";LOCALITIES.filter(([name])=>businesses.some(row=>validNow(row)&&inLocality(row,name))).forEach(([name])=>{const b=document.createElement("button");b.className="locality-btn";b.textContent=name;b.addEventListener("click",()=>selectLocality(name));$("localityGrid").appendChild(b)});$("localities").scrollIntoView({behavior:"smooth",block:"start"})}
@@ -306,9 +295,17 @@ function renderResults(){
   const more=document.createElement("button");more.className="action-btn detail";more.textContent="Ver ficha";more.addEventListener("click",()=>openDetail(item));actions.appendChild(more);card.appendChild(actions);$("businessList").appendChild(card)
  })
 }
+function openDomicilioDetail(d){
+ gtag("event","view_domicilio_detail",{business_name:d.nombre_del_prestador||"Servicio a domicilio",locality:domicilioPlace(d)});
+ $("detailName").textContent=d.nombre_del_prestador||"Servicio a domicilio";$("detailDescription").textContent=d.servicio_ofrecido||"";$("detailAddress").textContent=d.direccion_o_punto_de_referencia?"📍 "+d.direccion_o_punto_de_referencia:"";
+ const extra=[];const municipio=String(d["municipio_(opcional)"]||d.municipio||"").trim();if(municipio)extra.push("Municipio: "+municipio);const barrio=String(d["barrio_/_colonia_/_sector"]||d.barrio_colonia_sector||d.barrio||d.colonia||d.sector||"").trim();if(barrio)extra.push("Barrio / colonia / sector: "+barrio);if(d.horario_de_atencion)extra.push("Horario: "+d.horario_de_atencion);$("detailExtra").textContent=extra.join("\n");$("detailSponsor").classList.remove("hidden");
+ const wrap=$("detailActions");wrap.innerHTML="";
+ const phone=d.whatsapp||d.telefono;if(phone){const call=document.createElement("a");call.className="action-btn";call.href="tel:"+String(d.telefono||phone).replace(/\D/g,"");call.textContent="Llamar";wrap.appendChild(call);const wa=document.createElement("a");wa.className="action-btn wa";wa.href=waUrl(phone);wa.target="_blank";wa.rel="noopener";wa.textContent="WhatsApp";wrap.appendChild(wa)}
+ showModal("detailModal");mountAdsterra($("detailAd"),false)
+}
 function openDetail(item){
  gtag("event","view_business_detail",{business_name:item.negocio||"Negocio",locality:selectedLocality,category:item.categoria||""});
- $("detailName").textContent=item.negocio||"Ficha comercial";$("detailDescription").textContent=item.detalle||"";$("detailAddress").textContent=item.direccion?"📍 "+item.direccion:"";
+ $("detailName").textContent=item.negocio||"Ficha comercial";$("detailDescription").textContent=item.detalle||"";$("detailAddress").textContent=item.direccion?"📍 "+item.direccion:"";$("detailExtra").textContent="";$("detailSponsor").classList.add("hidden");
  const wrap=$("detailActions");wrap.innerHTML="";
  [item.tel1,item.tel2].filter(Boolean).forEach((phone,i)=>{const call=document.createElement("a");call.className="action-btn";call.href="tel:"+phone.replace(/\D/g,"");call.textContent=i?"Llamar teléfono 2":"Llamar";wrap.appendChild(call);const wa=document.createElement("a");wa.className="action-btn wa";wa.href=waUrl(phone);wa.target="_blank";wa.rel="noopener";wa.textContent="Chatear";wrap.appendChild(wa)});
  showModal("detailModal");mountAdsterra($("detailAd"),false)
