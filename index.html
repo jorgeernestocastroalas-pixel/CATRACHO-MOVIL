@@ -39,7 +39,7 @@ button,input{font:inherit}
 .install-secondary{background:#eaf7fd;color:#07558b}
 .install-note{font-size:13px;color:#527083;margin-top:14px}
 body.install-open{overflow:hidden}
-.app{width:min(100%,980px);margin:auto;padding:12px 12px 30px}
+.app{width:min(100%,1440px);margin:auto;padding:24px 28px 44px}
 header{background:transparent;border:0;border-radius:16px;padding:0;margin:0 0 12px;box-shadow:none;overflow:visible;text-align:center}
 .logo{display:block;width:100%;height:auto;max-height:210px;object-fit:contain;object-position:center;margin:0 auto;border-radius:14px}
 .banner-zone{position:relative;left:auto;right:auto;z-index:1;display:flex;justify-content:center;align-items:center;background:rgba(191,234,255,.97);padding:0 8px;min-height:50px;height:50px;border-bottom:1px solid #79c7ed}
@@ -72,7 +72,7 @@ h2{font-size:clamp(19px,4vw,25px);color:var(--navy)}
 .row>*{flex:1}
 .hidden{display:none!important}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.business-list{display:grid;grid-template-columns:1fr;gap:13px;align-items:stretch}
+.business-list{display:grid;grid-template-columns:1fr;gap:18px;align-items:stretch}
 #results{scroll-margin-top:64px}
 #home{scroll-margin-top:60px}
 .biz{position:relative;display:flex;flex-direction:column;gap:12px;min-width:0;background:#fff;border:1px solid #d8e8f1;border-radius:18px;padding:15px;box-shadow:0 5px 18px rgba(7,54,83,.09);text-align:left;transition:transform .18s ease,box-shadow .18s ease}
@@ -82,11 +82,11 @@ h2{font-size:clamp(19px,4vw,25px);color:var(--navy)}
 .biz-logo img{display:block;width:100%;height:100%;object-fit:contain;padding:5px}
 .biz-logo-fallback{font-size:29px;font-weight:900;line-height:1}
 .biz-heading{min-width:0;flex:1}
-.biz h3{margin:0;color:var(--navy);font-size:18px;line-height:1.22;text-align:left;overflow-wrap:anywhere}
-.biz-meta{margin-top:5px;color:var(--muted);font-size:13px;line-height:1.3}
+.biz h3{margin:0;color:var(--navy);font-size:22px;line-height:1.22;text-align:left;overflow-wrap:anywhere}
+.biz-meta{margin-top:7px;color:var(--muted);font-size:16px;line-height:1.3}
 .biz .tag{display:inline-flex;align-items:center;gap:5px;background:#fff2bf;color:#715500;border:1px solid #ecd47b;border-radius:7px;padding:5px 8px;font-size:11px;font-weight:900;letter-spacing:.045em;margin:0 0 8px}
 .biz.featured .tag:before{content:"★";font-size:13px}
-.biz-description{margin:0;color:#456477;font-size:14px;line-height:1.45;text-align:left}
+.biz-description{margin:0;color:#456477;font-size:17px;line-height:1.45;text-align:left}
 .domicilio-card{padding:12px;line-height:1.22}
 .domicilio-card h3{margin:0 0 6px;line-height:1.2}
 .domicilio-card p{margin:3px 0;line-height:1.22;font-size:14px}
@@ -94,7 +94,7 @@ h2{font-size:clamp(19px,4vw,25px);color:var(--navy)}
 .domicilio-card .stage-ad{height:50px;min-height:50px;margin:0 auto;flex:0 0 50px}
 .domicilio-card .stage-ad iframe{width:320px;height:50px;max-height:50px}
 .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:auto;padding-top:2px;width:100%}
-.action-btn{text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;min-width:0;min-height:43px;background:var(--blue);color:white;border-radius:10px;padding:11px 8px;font-size:13px;font-weight:800;line-height:1.2}
+.action-btn{text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;min-width:0;min-height:50px;background:var(--blue);color:white;border-radius:10px;padding:12px 10px;font-size:15px;font-weight:800;line-height:1.2}
 .action-btn.wa{background:var(--green)}
 .action-btn.detail{grid-column:1 / -1;justify-self:stretch;width:100%;background:#eaf5fb;color:#07558b;border:1px solid #c9e3f1}
 .empty,.status{padding:14px;color:var(--muted);text-align:center}
@@ -112,7 +112,7 @@ input[type=search]{width:100%;padding:13px;border:1px solid var(--line);border-r
 .stage-ad{margin:4px auto}
 .detail-ad iframe,.stage-ad iframe{display:block;width:320px;height:50px;max-width:100%;max-height:50px;border:0}
 @media(max-width:380px){.actions{gap:5px}.action-btn{font-size:12px;padding:11px 4px}.action-btn.detail{width:calc((100% - 5px)/2)}}
-@media(min-width:650px){.locality-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.business-list{grid-template-columns:repeat(2,minmax(0,1fr))}.biz{padding:17px}.biz-logo{width:76px;height:76px;flex-basis:76px}}
+@media(min-width:900px){.app{padding:30px 36px 54px}.panel{padding:28px;margin:22px 0}.home-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.home-action{min-height:76px;height:76px;font-size:19px}.locality-grid,.category-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.business-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.biz{padding:22px;gap:16px}.biz-logo{width:88px;height:88px;flex-basis:88px}.biz h3{font-size:24px}.biz-meta{font-size:17px}.biz-description{font-size:18px}.action-btn{font-size:16px;min-height:54px}.logo{max-height:250px}h1{font-size:34px}h2{font-size:28px}.sub{font-size:18px}} @media(min-width:650px) and (max-width:899px){.locality-grid,.category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.business-list{grid-template-columns:repeat(2,minmax(0,1fr))}.biz{padding:19px}.biz-logo{width:80px;height:80px;flex-basis:80px}}
 </style>
 </head>
 <body>
@@ -349,8 +349,9 @@ function renderResults(){
   head.appendChild(logoBox);head.appendChild(heading);card.appendChild(head);
   if(item.detalle){const description=document.createElement("p");description.className="biz-description";description.textContent=item.detalle;card.appendChild(description)}
   const actions=document.createElement("div");actions.className="actions";
-  const phones=[item.tel1,item.tel2].filter(Boolean);
-  phones.forEach((phone,index)=>{const numberLabel=phones.length>1?" "+(index+1):"";const call=document.createElement("a");call.className="action-btn";call.href="tel:"+phone.replace(/\D/g,"");call.textContent="Llamar"+numberLabel;actions.appendChild(call);const chat=document.createElement("a");chat.className="action-btn wa";chat.href=waUrl(phone);chat.target="_blank";chat.rel="noopener";chat.textContent="WhatsApp"+numberLabel;actions.appendChild(chat)});
+  const phone=[item.tel1,item.tel2].find(Boolean);
+  if(phone){const chat=document.createElement("a");chat.className="action-btn wa";chat.href=waUrl(phone);chat.target="_blank";chat.rel="noopener";chat.textContent="WhatsApp";actions.appendChild(chat)}
+  const share=document.createElement("button");share.type="button";share.className="action-btn";share.textContent="Compartir";share.addEventListener("click",()=>shareBusiness(item));actions.appendChild(share);
   const more=document.createElement("button");more.className="action-btn detail";more.textContent="Ver ficha";more.addEventListener("click",()=>openDetail(item));actions.appendChild(more);card.appendChild(actions);$("businessList").appendChild(card)
  })
 }
@@ -362,11 +363,20 @@ function openDomicilioDetail(d){
  const phone=d.whatsapp||d.telefono;if(phone){const call=document.createElement("a");call.className="action-btn";call.href="tel:"+String(d.telefono||phone).replace(/\D/g,"");call.textContent="Llamar";wrap.appendChild(call);const wa=document.createElement("a");wa.className="action-btn wa";wa.href=waUrl(phone);wa.target="_blank";wa.rel="noopener";wa.textContent="WhatsApp";wrap.appendChild(wa)}
  showModal("detailModal");mountAdsterra($("detailAd"),false)
 }
+function businessShareUrl(item){
+ const slug=String(item.negocio||"negocio").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+ return location.origin+location.pathname+"?negocio="+encodeURIComponent(slug)+"&localidad="+encodeURIComponent(selectedLocality||item.localidad||"");
+}
+async function shareBusiness(item){
+ const url=businessShareUrl(item);const title=item.negocio||"Negocio en Catracho Móvil";
+ const text="Conocé "+title+" en Catracho Móvil";
+ try{if(navigator.share){await navigator.share({title,text,url})}else if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(url);alert("Enlace copiado. Ya podés compartir la ficha.")}else{window.prompt("Copiá este enlace para compartir la ficha:",url)}}catch(error){if(error&&error.name!=="AbortError")console.warn("No se pudo compartir la ficha:",error)}
+}
 function openDetail(item){
  gtag("event","view_business_detail",{business_name:item.negocio||"Negocio",locality:selectedLocality,category:item.categoria||""});
  $("detailName").textContent=item.negocio||"Ficha comercial";$("detailDescription").textContent=item.detalle||"";$("detailAddress").textContent=item.direccion?"📍 "+item.direccion:"";const extra=[];if(item.horario)extra.push("Horario: "+item.horario);if(item.google_maps)extra.push("Ubicación en Google Maps: "+item.google_maps);$("detailExtra").textContent=extra.join("\n");$("detailSponsor").classList.add("hidden");const logoUrl=String(item.logotipo||item.logo||item.logo_url||item.url_logo||item.imagen_logo||"").trim();$("detailLogo").src=logoUrl;$("detailLogoWrap").classList.toggle("hidden",!logoUrl);
  const wrap=$("detailActions");wrap.innerHTML="";
- [item.tel1,item.tel2].filter(Boolean).forEach((phone,i)=>{const call=document.createElement("a");call.className="action-btn";call.href="tel:"+phone.replace(/\D/g,"");call.textContent=i?"Llamar teléfono 2":"Llamar";wrap.appendChild(call);const wa=document.createElement("a");wa.className="action-btn wa";wa.href=waUrl(phone);wa.target="_blank";wa.rel="noopener";wa.textContent="Chatear";wrap.appendChild(wa)});
+ const phone=[item.tel1,item.tel2].find(Boolean);if(phone){const wa=document.createElement("a");wa.className="action-btn wa";wa.href=waUrl(phone);wa.target="_blank";wa.rel="noopener";wa.textContent="WhatsApp";wrap.appendChild(wa)}const share=document.createElement("button");share.type="button";share.className="action-btn";share.textContent="Compartir";share.addEventListener("click",()=>shareBusiness(item));wrap.appendChild(share);
  showModal("detailModal");mountAdsterra($("detailAd"),false)
 }
 function bannerMatches(banner,position){return validNow(banner)&&norm(banner.posicion)===norm(position)&&inLocality(banner,selectedLocality)}
