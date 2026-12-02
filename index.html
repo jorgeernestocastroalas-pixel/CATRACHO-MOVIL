@@ -299,6 +299,16 @@ function validNow(row){if(!active(row))return false;const today=new Date();today
 function waUrl(phone,message=""){const digits=String(phone||"").replace(/\D/g,"");return "https://wa.me/"+digits+(message?"?text="+encodeURIComponent(message):"")}
 function showModal(id){$(id).classList.add("open")}
 function hideModal(id){$(id).classList.remove("open")}
+function domicilioToBusiness(d){
+ const name=String(d.nombre_del_prestador||"Servicio a domicilio").trim(),locality=domicilioPlace(d),phone=String(d.whatsapp||d.telefono||"").trim();
+ const municipio=String(d["municipio_(opcional)"]||d.municipio||"").trim();
+ const sector=String(d["barrio_/_colonia_/_sector"]||d.barrio_colonia_sector||d.barrio||d.colonia||d.sector||"").trim();
+ return {negocio:name,localidad:locality,categoria:"Domicilios",detalle:String(d.servicio_ofrecido||"").trim(),logotipo:String(d.logotipo||d.logo||d.url_logo||"").trim(),tel1:phone,tel2:"",direccion:String(d.direccion_o_punto_de_referencia||"").trim(),horario:String(d.horario_de_atencion||"").trim(),activo:"SÍ",destacado:"NO",__domicilio:true,__domicilioExtra:[municipio,sector].filter(Boolean).join(" · ")};
+}
+function integrarDomiciliosAlDirectorio(){
+ const seen=new Set(businesses.map(b=>norm(b.negocio)+"|"+norm(b.localidad)+"|"+norm(b.categoria)));
+ domicilios.filter(active).forEach(d=>{const item=domicilioToBusiness(d);if(!item.localidad)return;const key=norm(item.negocio)+"|"+norm(item.localidad)+"|domicilios";if(!seen.has(key)){businesses.push(item);seen.add(key)}});
+}
 function showDomicilios(){
  domicilioVisitOffset=(Number(localStorage.getItem("cm_domicilio_visit_offset")||0)+1)%Math.max(domicilios.length,1);
  localStorage.setItem("cm_domicilio_visit_offset",String(domicilioVisitOffset));
@@ -373,7 +383,7 @@ async function shareBusiness(item){
 }
 function openDetail(item){
  gtag("event","view_business_detail",{business_name:item.negocio||"Negocio",locality:selectedLocality,category:item.categoria||""});
- $("detailName").textContent=item.negocio||"Ficha comercial";$("detailDescription").textContent=item.detalle||"";$("detailAddress").textContent=item.direccion?"📍 "+item.direccion:"";const extra=[];if(item.horario)extra.push("Horario: "+item.horario);if(item.google_maps)extra.push("Ubicación en Google Maps: "+item.google_maps);$("detailExtra").textContent=extra.join("\n");$("detailSponsor").classList.add("hidden");const logoUrl=String(item.logotipo||item.logo||item.logo_url||item.url_logo||item.imagen_logo||"").trim();$("detailLogo").src=logoUrl;$("detailLogoWrap").classList.toggle("hidden",!logoUrl);
+ $("detailName").textContent=item.negocio||"Ficha comercial";$("detailDescription").textContent=item.detalle||"";$("detailAddress").textContent=item.direccion?"📍 "+item.direccion:"";const extra=[];if(item.horario)extra.push("Horario: "+item.horario);if(item.google_maps)extra.push("Ubicación en Google Maps: "+item.google_maps);if(item.__domicilioExtra)extra.push(item.__domicilioExtra);$("detailExtra").textContent=extra.join("\n");$("detailSponsor").classList.add("hidden");const logoUrl=String(item.logotipo||item.logo||item.logo_url||item.url_logo||item.imagen_logo||"").trim();$("detailLogo").src=logoUrl;$("detailLogoWrap").classList.toggle("hidden",!logoUrl);
  const wrap=$("detailActions");wrap.innerHTML="";
  const phone=[item.tel1,item.tel2].find(Boolean);if(phone){const wa=document.createElement("a");wa.className="action-btn wa";wa.href=waUrl(phone);wa.target="_blank";wa.rel="noopener";wa.textContent="WhatsApp";wrap.appendChild(wa)}const share=document.createElement("button");share.type="button";share.className="action-btn";share.textContent="Compartir";share.addEventListener("click",()=>shareBusiness(item));wrap.appendChild(share);
  showModal("detailModal");mountAdsterra($("detailAd"),false)
@@ -441,6 +451,7 @@ async function init(){
   }
   try{
    domicilios=await fetchSheet(CFG.domicilios);
+   integrarDomiciliosAlDirectorio();
    $("domiciliosStatus").textContent="";
   }catch(e){
    $("domiciliosStatus").textContent="La sección Domicilios no pudo cargar sus datos. Revisá que la hoja Domicilios esté compartida como lector.";
