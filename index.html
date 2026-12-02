@@ -144,9 +144,13 @@ input[type=search]{width:100%;padding:13px;border:1px solid var(--line);border-r
 </section>
 <div class="stage-ad hidden" id="localitiesAd" aria-label="Publicidad"></div>
 <section class="panel hidden" id="localities">
-  <h2>Localidades</h2>
-  <p class="sub">Seleccioná la zona comercial que querés consultar.</p>
-  <div class="locality-grid" id="localityGrid"></div>
+  <h2>Departamentos de Honduras</h2>
+  <p class="sub">Primero seleccioná un departamento. Después verás sus municipios con negocios disponibles.</p>
+  <div class="locality-grid" id="departmentGrid"></div>
+  <div id="municipalitySection" class="hidden" style="margin-top:24px">
+    <div class="row"><h2 id="selectedDepartmentTitle">Municipios</h2><button class="secondary" id="backDepartments">Cambiar departamento</button></div>
+    <div class="locality-grid" id="localityGrid"></div>
+  </div>
 </section>
 <div class="stage-ad hidden" id="domiciliosAd" aria-label="Publicidad"></div>
 <section class="panel hidden" id="domiciliosPanel">
@@ -219,15 +223,20 @@ const CFG={
   adsterra728Key:"94a60368d80726e04cbdceea35d7410e",
   adsterraSrcBase:"https://bicea.org/22/"
 };
+const DEPARTMENTS=[
+ ["Atlántida","La Ceiba"],["Colón","Trujillo"],["Comayagua","Comayagua"],["Copán","Santa Rosa de Copán"],
+ ["Cortés","San Pedro Sula"],["Choluteca","Choluteca"],["El Paraíso","Yuscarán"],["Francisco Morazán","Tegucigalpa"],
+ ["Gracias a Dios","Puerto Lempira"],["Intibucá","La Esperanza"],["Islas de la Bahía","Roatán"],["La Paz","La Paz"],
+ ["Lempira","Gracias"],["Ocotepeque","Ocotepeque"],["Olancho","Juticalpa"],["Santa Bárbara","Santa Bárbara"],
+ ["Valle","Nacaome"],["Yoro","Yoro"]
+];
 const LOCALITIES=[
-  ["Comayagua","comayagua"],["El Progreso","el_progreso"],["Intibucá","intibuca"],
-  ["La Ceiba","la_ceiba"],["La Entrada","la_entrada"],["Ocotepeque","ocotepeque"],
-  ["San Marcos","san_marcos"],["San Pedro Sula","san_pedro_sula"],
-  ["Santa Rosa de Copán","santa_rosa_de_copan"],["Siguatepeque","siguatepeque"],
-  ["Tegucigalpa","tegucigalpa"],["Yoro","yoro"]
+ ["Comayagua","Comayagua"],["El Progreso","Yoro"],["Intibucá","Intibucá"],["La Ceiba","Atlántida"],
+ ["La Entrada","Copán"],["Ocotepeque","Ocotepeque"],["San Marcos","Ocotepeque"],["San Pedro Sula","Cortés"],
+ ["Santa Rosa de Copán","Copán"],["Siguatepeque","Comayagua"],["Tegucigalpa","Francisco Morazán"],["Yoro","Yoro"]
 ];
 const $=id=>document.getElementById(id);
-let businesses=[],campaigns=[],domicilios=[],selectedLocality="",selectedCategory="";
+let businesses=[],campaigns=[],domicilios=[],selectedLocality="",selectedCategory="",selectedDepartment="";
 let domicilioVisitOffset=0;
 let topTimer=null,bottomTimer=null,deferredInstallPrompt=null;
 function isStandalone(){return window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true}
@@ -328,7 +337,20 @@ function renderDomicilios(place){
  rows.forEach(d=>{const b=document.createElement("button");b.className="locality-btn";b.style.width="100%";b.style.textAlign="left";b.textContent=d.nombre_del_prestador||"Servicio a domicilio";b.addEventListener("click",()=>openDomicilioDetail(d));$("domiciliosResults").appendChild(b)})
 }
 function showJobs(){ $("domiciliosAd").classList.add("hidden");$("localitiesAd").classList.add("hidden");$("categoriesAd").classList.add("hidden");$("localities").classList.add("hidden");$("directory").classList.add("hidden");$("jobsPanel").classList.remove("hidden");$("jobsPanel").scrollIntoView({behavior:"smooth",block:"start"});gtag("event","open_jobs_section");}
-function showLocalities(){$("jobsPanel").classList.add("hidden");$("domiciliosAd").classList.add("hidden");$("domiciliosPanel").classList.add("hidden");$("categoriesAd").classList.add("hidden");$("localitiesAd").classList.remove("hidden");$("localities").classList.remove("hidden");$("directory").classList.add("hidden");mountAdsterra($("localitiesAd"),false);$("localityGrid").innerHTML="";LOCALITIES.filter(([name])=>businesses.some(row=>validNow(row)&&inLocality(row,name))).forEach(([name])=>{const b=document.createElement("button");b.className="locality-btn";b.textContent=name;b.addEventListener("click",()=>selectLocality(name));$("localityGrid").appendChild(b)});$("localities").scrollIntoView({behavior:"smooth",block:"start"})}
+function showLocalities(){
+ $("jobsPanel").classList.add("hidden");$("domiciliosAd").classList.add("hidden");$("domiciliosPanel").classList.add("hidden");$("categoriesAd").classList.add("hidden");$("localitiesAd").classList.remove("hidden");$("localities").classList.remove("hidden");$("directory").classList.add("hidden");mountAdsterra($("localitiesAd"),false);
+ $("departmentGrid").innerHTML="";$("localityGrid").innerHTML="";$("municipalitySection").classList.add("hidden");selectedDepartment="";
+ DEPARTMENTS.forEach(([department,capital])=>{const b=document.createElement("button");b.className="locality-btn";b.textContent=department;b.addEventListener("click",()=>showMunicipalities(department,capital));$("departmentGrid").appendChild(b)});
+ $("localities").scrollIntoView({behavior:"smooth",block:"start"})
+}
+function showMunicipalities(department,capital){
+ selectedDepartment=department;$("selectedDepartmentTitle").textContent=department+" — municipios";$("municipalitySection").classList.remove("hidden");$("localityGrid").innerHTML="";
+ const available=LOCALITIES.filter(([name,dept])=>dept===department&&businesses.some(row=>validNow(row)&&inLocality(row,name))).map(([name])=>name);
+ if(businesses.some(row=>validNow(row)&&norm(row.localidad)===norm(capital))&&!available.some(n=>norm(n)===norm(capital)))available.push(capital);
+ available.forEach(name=>{const b=document.createElement("button");b.className="locality-btn";b.textContent=name;b.addEventListener("click",()=>selectLocality(name));$("localityGrid").appendChild(b)});
+ if(!available.length){const msg=document.createElement("p");msg.className="sub";msg.textContent="Todavía no hay negocios activos registrados en los municipios de este departamento."; $("localityGrid").appendChild(msg)}
+ $("municipalitySection").scrollIntoView({behavior:"smooth",block:"start"})
+}
 function selectLocality(name){$("domiciliosAd").classList.add("hidden");$("localitiesAd").classList.add("hidden");$("categoriesAd").classList.remove("hidden");selectedLocality=name;selectedCategory="";gtag("event","select_locality",{locality:name});$("currentLocality").textContent=name;$("localities").classList.add("hidden");$("directory").classList.remove("hidden");$("results").classList.add("hidden");mountAdsterra($("categoriesAd"),false);renderCategories();updateBanners();$("directory").scrollIntoView({behavior:"smooth",block:"start"})}
 function renderCategories(){
  $("categoriesAd").classList.remove("hidden");
@@ -428,7 +450,7 @@ function initWelcome(){
  $("welcomeGps").addEventListener("click",()=>{hideModal("welcomeModal");findLocalityByGPS()})
 }
 async function init(){
- $("manualBtn").addEventListener("click",showLocalities);$("gpsBtn").addEventListener("click",findLocalityByGPS);$("changeLocality").addEventListener("click",showLocalities);
+ $("manualBtn").addEventListener("click",showLocalities);$("gpsBtn").addEventListener("click",findLocalityByGPS);$("changeLocality").addEventListener("click",showLocalities);$("backDepartments").addEventListener("click",()=>{$("municipalitySection").classList.add("hidden");$("departmentGrid").scrollIntoView({behavior:"smooth",block:"start"})});
   $("jobsBtn").addEventListener("click",showJobs);
   $("domiciliosBtn").addEventListener("click",showDomicilios);
   $("domiciliosBack").addEventListener("click",()=>{$("domiciliosPanel").classList.add("hidden");$("domiciliosAd").classList.add("hidden");$("localitiesAd").classList.add("hidden");window.scrollTo({top:0,behavior:"smooth"})});
