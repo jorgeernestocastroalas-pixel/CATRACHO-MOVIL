@@ -87,9 +87,14 @@ h2{font-size:clamp(19px,4vw,25px);color:var(--navy)}
 .biz .tag{display:inline-flex;align-items:center;gap:5px;background:#fff2bf;color:#715500;border:1px solid #ecd47b;border-radius:7px;padding:5px 8px;font-size:11px;font-weight:900;letter-spacing:.045em;margin:0 0 8px}
 .biz.featured .tag:before{content:"★";font-size:13px}
 .biz-description{margin:0;color:#456477;font-size:17px;line-height:1.45;text-align:left}
-.domicilio-card{padding:12px;line-height:1.22}
-.domicilio-card h3{margin:0 0 6px;line-height:1.2}
-.domicilio-card p{margin:3px 0;line-height:1.22;font-size:14px}
+.domicilio-card{padding:10px 12px;line-height:1.2;gap:6px}
+.domicilio-card h3{margin:0;line-height:1.2;font-size:16px}
+.domicilio-card p{margin:2px 0;line-height:1.2;font-size:12px}
+.domicilio-list-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px;padding:9px 12px;border-radius:12px;box-shadow:0 2px 8px rgba(7,54,83,.055)}
+.domicilio-list-info{min-width:0;display:flex;flex-direction:column;gap:3px}
+.domicilio-list-card h3{font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.domicilio-list-card .biz-meta{margin:0;font-size:12px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.domicilio-list-card .action-btn.detail{grid-column:auto;width:auto;min-height:36px;padding:7px 12px;font-size:12px;white-space:nowrap}
 .domicilio-card .domicilio-sponsor{margin:4px auto 2px!important;line-height:1.1}
 .domicilio-card .stage-ad{height:50px;min-height:50px;margin:0 auto;flex:0 0 50px}
 .domicilio-card .stage-ad iframe{width:320px;height:50px;max-height:50px}
@@ -131,8 +136,9 @@ input[type=search]{width:100%;padding:13px;border:1px solid var(--line);border-r
 .locality-modal-content .modal-business-list{grid-template-columns:1fr;gap:14px}
 .locality-modal-content .biz{padding:14px}
 body.locality-modal-open{overflow:hidden}
-@media(min-width:700px){.locality-modal-content .modal-business-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.locality-modal-content .biz{padding:20px}}
-@media(min-width:1100px){.locality-modal-content .modal-business-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}}
+@media(min-width:700px){.locality-modal-content .modal-business-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.locality-modal-content .biz{padding:12px}}
+@media(min-width:1100px){.locality-modal-content .modal-business-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
+@media(max-width:480px){.locality-modal-content .domicilio-list-card{padding:8px 10px;gap:8px}.locality-modal-content .domicilio-list-card h3{font-size:14px}.locality-modal-content .domicilio-list-card .action-btn.detail{min-height:34px;padding:6px 9px;font-size:11px}}
 @media(max-width:480px){.locality-modal-ad{height:51px;min-height:51px;padding:0}.locality-modal-ad .stage-ad{height:50px;min-height:50px;max-height:50px;flex-basis:320px}}
 @media(min-width:700px){.locality-modal-content .locality-grid,.locality-modal-content .category-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.locality-modal-content .locality-btn,.locality-modal-content .category-btn{min-height:76px;font-size:18px}.locality-modal-header{padding:24px 42px}.locality-modal-content{padding:34px clamp(32px,6vw,100px) 40px}}
 @media(min-width:1100px){.locality-modal-content .locality-grid,.locality-modal-content .category-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}}
@@ -368,7 +374,7 @@ function renderDomicilios(place){
  if(rows.length>1){const offset=domicilioVisitOffset%rows.length;rows.push(...rows.splice(0,offset))}
  if(!rows.length){const msg=document.createElement("p");msg.className="empty";msg.textContent="No hay servicios a domicilio activos en esta localidad.";content.appendChild(msg);return}
  const grid=document.createElement("div");grid.className="business-list modal-business-list";
- rows.forEach(d=>{const card=document.createElement("article");card.className="biz";const title=document.createElement("h3");title.textContent=d.nombre_del_prestador||"Servicio a domicilio";card.appendChild(title);const locality=document.createElement("p");locality.className="biz-meta";const municipio=String(d["municipio_(opcional)"]||d.municipio||"").trim();locality.textContent=municipio?place+" · "+municipio:place;card.appendChild(locality);const action=document.createElement("button");action.type="button";action.className="action-btn detail";action.textContent="Ver ficha";action.addEventListener("click",()=>openDomicilioDetail(d));card.appendChild(action);grid.appendChild(card)});
+ rows.forEach(d=>{const card=document.createElement("article");card.className="biz domicilio-list-card";const info=document.createElement("div");info.className="domicilio-list-info";const title=document.createElement("h3");title.textContent=d.nombre_del_prestador||"Servicio a domicilio";info.appendChild(title);const locality=document.createElement("p");locality.className="biz-meta";const municipio=String(d["municipio_(opcional)"]||d.municipio||"").trim();locality.textContent=municipio&&norm(municipio)!==norm(place)?place+" · "+municipio:place;info.appendChild(locality);card.appendChild(info);const action=document.createElement("button");action.type="button";action.className="action-btn detail";action.textContent="Ver ficha";action.addEventListener("click",()=>openDomicilioDetail(d));card.appendChild(action);grid.appendChild(card)});
  content.appendChild(grid);content.scrollTop=0;
 }
 function showJobs(){ closeLocalityModal();$("domiciliosAd").classList.add("hidden");$("localitiesAd").classList.add("hidden");$("categoriesAd").classList.add("hidden");$("directory").classList.add("hidden");$("jobsPanel").classList.remove("hidden");$("jobsPanel").scrollIntoView({behavior:"smooth",block:"start"});gtag("event","open_jobs_section");}
