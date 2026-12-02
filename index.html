@@ -137,8 +137,8 @@ input[type=search]{width:100%;padding:13px;border:1px solid var(--line);border-r
   <div class="home-actions">
     <button class="primary home-action" id="gpsBtn">Usar mi ubicación</button>
     <button class="secondary home-action" id="manualBtn">Elegir localidad</button>
-    <button class="secondary home-action" id="jobsBtn">Empleos</button>
-    <button class="secondary home-action" id="domiciliosBtn">Domicilios</button>
+    <button class="secondary home-action" id="jobsBtn">EMPLEOS</button>
+    <button class="secondary home-action" id="domiciliosBtn">DOMICILIOS</button>
   </div>
   <div id="gpsStatus" class="status" aria-live="polite"></div>
 </section>
@@ -347,7 +347,6 @@ function renderResults(){
   const h=document.createElement("h3");h.textContent=item.negocio||"Negocio";heading.appendChild(h);
   const meta=document.createElement("div");meta.className="biz-meta";meta.textContent=[item.categoria,selectedLocality].filter(Boolean).join(" · ");heading.appendChild(meta);
   head.appendChild(logoBox);head.appendChild(heading);card.appendChild(head);
-  if(item.detalle){const description=document.createElement("p");description.className="biz-description";description.textContent=item.detalle;card.appendChild(description)}
   const actions=document.createElement("div");actions.className="actions";
   const phone=[item.tel1,item.tel2].find(Boolean);
   if(phone){const chat=document.createElement("a");chat.className="action-btn wa";chat.href=waUrl(phone);chat.target="_blank";chat.rel="noopener";chat.textContent="WhatsApp";actions.appendChild(chat)}
