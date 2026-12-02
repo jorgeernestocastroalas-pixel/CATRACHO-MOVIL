@@ -125,15 +125,15 @@ input[type=search]{width:100%;padding:13px;border:1px solid var(--line);border-r
 .locality-modal-content{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:26px clamp(18px,4vw,56px) 30px}
 .locality-modal-content .locality-grid,.locality-modal-content .category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .locality-modal-content .locality-btn,.locality-modal-content .category-btn{min-height:66px;font-size:16px}
-.locality-modal-ad{flex:0 0 auto;position:relative;z-index:2;display:flex;justify-content:center;align-items:center;height:66px;min-height:66px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #d6eaf4;box-shadow:0 -4px 16px #07365312}
-.locality-modal-ad .stage-ad{display:flex;justify-content:center;align-items:center;margin:0 auto;width:320px;max-width:100%;height:50px;min-height:50px;max-height:50px;flex:0 0 50px;overflow:hidden}
+.locality-modal-ad{flex:0 0 auto;position:relative;z-index:2;display:flex;justify-content:center;align-items:center;height:51px;min-height:51px;padding:0;background:rgba(191,234,255,.97);border-top:1px solid #79c7ed;box-shadow:none}
+.locality-modal-ad .stage-ad{display:flex;justify-content:center;align-items:center;margin:0 auto;width:320px;max-width:100%;height:50px;min-height:50px;max-height:50px;flex:0 1 320px;overflow:hidden}
 .locality-modal-content .modal-results-location{margin:0 0 16px;color:var(--navy);font-size:clamp(17px,2vw,22px)}
 .locality-modal-content .modal-business-list{grid-template-columns:1fr;gap:14px}
 .locality-modal-content .biz{padding:14px}
 body.locality-modal-open{overflow:hidden}
 @media(min-width:700px){.locality-modal-content .modal-business-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.locality-modal-content .biz{padding:20px}}
 @media(min-width:1100px){.locality-modal-content .modal-business-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}}
-@media(max-width:480px){.locality-modal-ad{height:66px;min-height:66px}.locality-modal-ad .stage-ad{height:50px;min-height:50px;max-height:50px;flex-basis:50px}}
+@media(max-width:480px){.locality-modal-ad{height:51px;min-height:51px;padding:0}.locality-modal-ad .stage-ad{height:50px;min-height:50px;max-height:50px;flex-basis:320px}}
 @media(min-width:700px){.locality-modal-content .locality-grid,.locality-modal-content .category-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.locality-modal-content .locality-btn,.locality-modal-content .category-btn{min-height:76px;font-size:18px}.locality-modal-header{padding:24px 42px}.locality-modal-content{padding:34px clamp(32px,6vw,100px) 40px}}
 @media(min-width:1100px){.locality-modal-content .locality-grid,.locality-modal-content .category-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}}
 @media(max-width:480px){.locality-modal-header{grid-template-columns:auto minmax(0,1fr) auto;gap:8px;padding:13px 12px}.locality-modal-heading h2{font-size:19px}.locality-modal-heading p{font-size:12px}.locality-back{font-size:12px;padding:9px 8px}.locality-modal-content{padding:18px 14px 24px}.locality-modal-content .locality-btn,.locality-modal-content .category-btn{min-height:58px;font-size:14px}}
@@ -262,7 +262,7 @@ const LOCALITIES=[
  ["Santa Rosa de Copán","Copán"],["Siguatepeque","Comayagua"],["Tegucigalpa","Francisco Morazán"],["Yoro","Yoro"]
 ];
 const $=id=>document.getElementById(id);
-let businesses=[],campaigns=[],domicilios=[],selectedLocality="",selectedCategory="",selectedDepartment="",localityModalStage="departments";
+let businesses=[],campaigns=[],domicilios=[],selectedLocality="",selectedCategory="",selectedDepartment="",localityModalStage="departments",selectedDomicilioPlace="";
 let domicilioVisitOffset=0;
 let topTimer=null,bottomTimer=null,deferredInstallPrompt=null;
 function isStandalone(){return window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true}
@@ -347,20 +347,29 @@ function integrarDomiciliosAlDirectorio(){
 function showDomicilios(){
  domicilioVisitOffset=(Number(localStorage.getItem("cm_domicilio_visit_offset")||0)+1)%Math.max(domicilios.length,1);
  localStorage.setItem("cm_domicilio_visit_offset",String(domicilioVisitOffset));
- $("jobsPanel").classList.add("hidden");$("localitiesAd").classList.add("hidden");$("directory").classList.add("hidden");$("categoriesAd").classList.add("hidden");
- $("domiciliosAd").classList.remove("hidden");mountAdsterra($("domiciliosAd"),false);
- $("domiciliosPanel").classList.remove("hidden");$("domiciliosLocalities").innerHTML="";$("domiciliosResults").innerHTML="";
+ $("jobsPanel").classList.add("hidden");$("domiciliosAd").classList.add("hidden");$("domiciliosPanel").classList.add("hidden");$("localitiesAd").classList.remove("hidden");$("directory").classList.add("hidden");$("categoriesAd").classList.add("hidden");
+ localityModalStage="domicilio-localities";selectedDomicilioPlace="";
+ $("localityModalTitle").textContent="Domicilios";$("localityModalSubtitle").textContent="Seleccioná la localidad donde querés encontrar un servicio.";
+ $("localityBack").classList.add("hidden");
  const places=[...new Set(domicilios.filter(active).map(d=>domicilioPlace(d)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
- $("domiciliosStatus").textContent=places.length?"":"No se encontraron prestadores. Revisá que la fila tenga Localidad y que Estado o Activo indique Activo.";
- places.forEach(place=>{const b=document.createElement("button");b.className="locality-btn";b.textContent=place;b.addEventListener("click",()=>renderDomicilios(place));$("domiciliosLocalities").appendChild(b)});
- requestAnimationFrame(()=>{$("domiciliosAd").scrollIntoView({behavior:"smooth",block:"start"});});gtag("event","open_domicilios_section");
+ const content=$("localityModalContent");content.innerHTML="";
+ if(!places.length){const msg=document.createElement("p");msg.className="empty";msg.textContent="No se encontraron prestadores activos.";content.appendChild(msg)}
+ else{const grid=document.createElement("div");grid.className="locality-grid";places.forEach(place=>{const b=document.createElement("button");b.className="locality-btn";b.textContent=place;b.addEventListener("click",()=>renderDomicilios(place));grid.appendChild(b)});content.appendChild(grid)}
+ content.scrollTop=0;
+ $("localityModal").classList.add("open");$("localityModal").setAttribute("aria-hidden","false");document.body.classList.add("locality-modal-open");
+ mountAdsterra($("localitiesAd"),false);gtag("event","open_domicilios_section");
 }
 function renderDomicilios(place){
- $("domiciliosResults").innerHTML="";const rows=domicilios.filter(d=>active(d)&&norm(domicilioPlace(d))===norm(place));
+ selectedDomicilioPlace=place;localityModalStage="domicilio-list";
+ $("localityModalTitle").textContent=place;$("localityModalSubtitle").textContent="Seleccioná el servicio a domicilio que querés consultar.";
+ $("localityBack").classList.remove("hidden");
+ const content=$("localityModalContent");content.innerHTML="";
+ const rows=domicilios.filter(d=>active(d)&&norm(domicilioPlace(d))===norm(place));
  if(rows.length>1){const offset=domicilioVisitOffset%rows.length;rows.push(...rows.splice(0,offset))}
- const heading=document.createElement("h3");heading.textContent=place;$("domiciliosResults").appendChild(heading);
- if(!rows.length){$("domiciliosResults").innerHTML+="<p>No hay servicios a domicilio activos en esta localidad.</p>";return}
- rows.forEach(d=>{const b=document.createElement("button");b.className="locality-btn";b.style.width="100%";b.style.textAlign="left";b.textContent=d.nombre_del_prestador||"Servicio a domicilio";b.addEventListener("click",()=>openDomicilioDetail(d));$("domiciliosResults").appendChild(b)})
+ if(!rows.length){const msg=document.createElement("p");msg.className="empty";msg.textContent="No hay servicios a domicilio activos en esta localidad.";content.appendChild(msg);return}
+ const grid=document.createElement("div");grid.className="business-list modal-business-list";
+ rows.forEach(d=>{const card=document.createElement("article");card.className="biz";const title=document.createElement("h3");title.textContent=d.nombre_del_prestador||"Servicio a domicilio";card.appendChild(title);const locality=document.createElement("p");locality.className="biz-meta";const municipio=String(d["municipio_(opcional)"]||d.municipio||"").trim();locality.textContent=municipio?place+" · "+municipio:place;card.appendChild(locality);const action=document.createElement("button");action.type="button";action.className="action-btn detail";action.textContent="Ver ficha";action.addEventListener("click",()=>openDomicilioDetail(d));card.appendChild(action);grid.appendChild(card)});
+ content.appendChild(grid);content.scrollTop=0;
 }
 function showJobs(){ closeLocalityModal();$("domiciliosAd").classList.add("hidden");$("localitiesAd").classList.add("hidden");$("categoriesAd").classList.add("hidden");$("directory").classList.add("hidden");$("jobsPanel").classList.remove("hidden");$("jobsPanel").scrollIntoView({behavior:"smooth",block:"start"});gtag("event","open_jobs_section");}
 function openLocalityModal(){
@@ -523,7 +532,7 @@ function initWelcome(){
  $("welcomeGps").addEventListener("click",()=>{hideModal("welcomeModal");findLocalityByGPS()})
 }
 async function init(){
- $("manualBtn").addEventListener("click",showLocalities);$("gpsBtn").addEventListener("click",findLocalityByGPS);$("changeLocality").addEventListener("click",showLocalities);$("localityClose").addEventListener("click",closeLocalityModal);$("localityBack").addEventListener("click",()=>{if(localityModalStage==="businesses"){showModalCategories(selectedLocality)}else if(selectedLocality){selectedLocality="";localityModalStage="municipalities";showMunicipalities(selectedDepartment)}else{localityModalStage="departments";selectedDepartment="";$("localityModalTitle").textContent="Departamentos de Honduras";$("localityModalSubtitle").textContent="Seleccioná el departamento que querés consultar.";$("localityBack").classList.add("hidden");$("localityModalContent").innerHTML="";const grid=document.createElement("div");grid.className="locality-grid";DEPARTMENTS.forEach(([department])=>{const b=document.createElement("button");b.className="locality-btn";b.textContent=department;b.addEventListener("click",()=>showMunicipalities(department));grid.appendChild(b)});$("localityModalContent").appendChild(grid);$("localityModalContent").scrollTop=0}});
+ $("manualBtn").addEventListener("click",showLocalities);$("gpsBtn").addEventListener("click",findLocalityByGPS);$("changeLocality").addEventListener("click",showLocalities);$("localityClose").addEventListener("click",closeLocalityModal);$("localityBack").addEventListener("click",()=>{if(localityModalStage==="domicilio-list"){showDomicilios();}else if(localityModalStage==="businesses"){showModalCategories(selectedLocality)}else if(localityModalStage==="domicilio-localities"){closeLocalityModal()}else if(selectedLocality){selectedLocality="";localityModalStage="municipalities";showMunicipalities(selectedDepartment)}else{localityModalStage="departments";selectedDepartment="";$("localityModalTitle").textContent="Departamentos de Honduras";$("localityModalSubtitle").textContent="Seleccioná el departamento que querés consultar.";$("localityBack").classList.add("hidden");$("localityModalContent").innerHTML="";const grid=document.createElement("div");grid.className="locality-grid";DEPARTMENTS.forEach(([department])=>{const b=document.createElement("button");b.className="locality-btn";b.textContent=department;b.addEventListener("click",()=>showMunicipalities(department));grid.appendChild(b)});$("localityModalContent").appendChild(grid);$("localityModalContent").scrollTop=0}});
   $("jobsBtn").addEventListener("click",showJobs);
   $("domiciliosBtn").addEventListener("click",showDomicilios);
   $("domiciliosBack").addEventListener("click",()=>{$("domiciliosPanel").classList.add("hidden");$("domiciliosAd").classList.add("hidden");$("localitiesAd").classList.add("hidden");window.scrollTo({top:0,behavior:"smooth"})});
