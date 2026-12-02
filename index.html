@@ -77,6 +77,17 @@ h2{font-size:clamp(19px,4vw,25px);color:var(--navy)}
 #home{scroll-margin-top:60px}
 .biz{position:relative;display:flex;flex-direction:column;gap:12px;min-width:0;background:#fff;border:1px solid #d8e8f1;border-radius:18px;padding:15px;box-shadow:0 5px 18px rgba(7,54,83,.09);text-align:left;transition:transform .18s ease,box-shadow .18s ease}
 .biz.featured{border:2px solid #d7ad25;background:linear-gradient(155deg,#fffdf5 0%,#fff 58%);box-shadow:0 7px 22px rgba(119,88,0,.13)}
+/* Fichas gratuitas compactas: más negocios visibles sin perder acciones */
+.biz:not(.featured){padding:10px 12px;gap:8px;border-radius:13px;box-shadow:0 2px 9px rgba(7,54,83,.055)}
+.biz:not(.featured) .biz-head{gap:10px}
+.biz:not(.featured) .biz-logo{width:48px;height:48px;flex-basis:48px;border-radius:10px}
+.biz:not(.featured) .biz-logo-fallback{font-size:22px}
+.biz:not(.featured) h3{font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.biz:not(.featured) .biz-meta{margin-top:3px;font-size:12px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.biz:not(.featured) .actions{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0}
+.biz:not(.featured) .action-btn{min-height:35px;padding:7px 10px;border-radius:8px;font-size:11px;flex:1 1 auto}
+.biz:not(.featured) .action-btn.detail{grid-column:auto;flex:1 1 100%;min-height:34px}
+.biz:not(.featured) .tag{margin:0 0 2px}
 .biz-head{display:flex;align-items:center;gap:13px;min-width:0}
 .biz-logo{width:68px;height:68px;flex:0 0 68px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:15px;background:#eef7fb;border:1px solid #dcecf4;color:#0878bd}
 .biz-logo img{display:block;width:100%;height:100%;object-fit:contain;padding:5px}
@@ -133,11 +144,12 @@ input[type=search]{width:100%;padding:13px;border:1px solid var(--line);border-r
 .locality-modal-ad{flex:0 0 auto;position:relative;z-index:2;display:flex;justify-content:center;align-items:center;height:51px;min-height:51px;padding:0;background:rgba(191,234,255,.97);border-top:1px solid #79c7ed;box-shadow:none}
 .locality-modal-ad .stage-ad{display:flex;justify-content:center;align-items:center;margin:0 auto;width:320px;max-width:100%;height:50px;min-height:50px;max-height:50px;flex:0 1 320px;overflow:hidden}
 .locality-modal-content .modal-results-location{margin:0 0 16px;color:var(--navy);font-size:clamp(17px,2vw,22px)}
-.locality-modal-content .modal-business-list{grid-template-columns:1fr;gap:14px}
-.locality-modal-content .biz{padding:14px}
+.locality-modal-content .modal-business-list{grid-template-columns:1fr;gap:10px}
+.locality-modal-content .biz:not(.featured){padding:10px 12px}
 body.locality-modal-open{overflow:hidden}
-@media(min-width:700px){.locality-modal-content .modal-business-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.locality-modal-content .biz{padding:12px}}
+@media(min-width:700px){.locality-modal-content .modal-business-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.locality-modal-content .biz:not(.featured){padding:11px 12px}}
 @media(min-width:1100px){.locality-modal-content .modal-business-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
+@media(max-width:480px){.biz:not(.featured) .biz-logo{width:42px;height:42px;flex-basis:42px}.biz:not(.featured) .biz-head{gap:8px}.biz:not(.featured) h3{font-size:15px}.biz:not(.featured) .action-btn{font-size:10px;padding:7px 8px}}
 @media(max-width:480px){.locality-modal-content .domicilio-list-card{padding:8px 10px;gap:8px}.locality-modal-content .domicilio-list-card h3{font-size:14px}.locality-modal-content .domicilio-list-card .action-btn.detail{min-height:34px;padding:6px 9px;font-size:11px}}
 @media(max-width:480px){.locality-modal-ad{height:51px;min-height:51px;padding:0}.locality-modal-ad .stage-ad{height:50px;min-height:50px;max-height:50px;flex-basis:320px}}
 @media(min-width:700px){.locality-modal-content .locality-grid,.locality-modal-content .category-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.locality-modal-content .locality-btn,.locality-modal-content .category-btn{min-height:76px;font-size:18px}.locality-modal-header{padding:24px 42px}.locality-modal-content{padding:34px clamp(32px,6vw,100px) 40px}}
@@ -366,7 +378,7 @@ function showDomicilios(){
  mountAdsterra($("localitiesAd"),false);gtag("event","open_domicilios_section");
 }
 function renderDomicilios(place){
- selectedDomicilioPlace=place;localityModalStage="domicilio-list";
+ selectedDomicilioPlace=place;localityModalStage="domicilio-list";mountAdsterra($("localitiesAd"),false);
  $("localityModalTitle").textContent=place;$("localityModalSubtitle").textContent="Seleccioná el servicio a domicilio que querés consultar.";
  $("localityBack").classList.remove("hidden");
  const content=$("localityModalContent");content.innerHTML="";
@@ -395,7 +407,7 @@ function businessDepartment(row){
  return String(row.departamento||row.department||row.depto||row.nombre_departamento||"").trim();
 }
 function showMunicipalities(department){
- selectedDepartment=department;localityModalStage="municipalities";$("localityModalTitle").textContent=department;$("localityModalSubtitle").textContent="Seleccioná un municipio con negocios disponibles.";$("localityBack").classList.remove("hidden");
+ selectedDepartment=department;localityModalStage="municipalities";mountAdsterra($("localitiesAd"),false);$("localityModalTitle").textContent=department;$("localityModalSubtitle").textContent="Seleccioná un municipio con negocios disponibles.";$("localityBack").classList.remove("hidden");
  const found=new Map();
  businesses.filter(row=>validNow(row)).forEach(row=>{
   const place=String(row.localidad||row.municipio||"").trim();if(!place)return;
@@ -414,7 +426,7 @@ function showMunicipalities(department){
  $("localityModalContent").scrollTop=0;
 }
 function showModalCategories(name){
- selectedLocality=name;selectedCategory="";localityModalStage="categories";$("localityModalTitle").textContent=name;$("localityModalSubtitle").textContent="Ahora seleccioná una categoría para ver los negocios.";
+ selectedLocality=name;selectedCategory="";localityModalStage="categories";mountAdsterra($("localitiesAd"),false);$("localityModalTitle").textContent=name;$("localityModalSubtitle").textContent="Ahora seleccioná una categoría para ver los negocios.";
  $("localityBack").classList.remove("hidden");$("localityModalContent").innerHTML="";
  const cats=[...new Set(businesses.filter(b=>validNow(b)&&inLocality(b,name)).map(b=>b.categoria).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es",{sensitivity:"base"}));
  if(!cats.length){const msg=document.createElement("p");msg.className="empty";msg.textContent="Todavía no hay categorías activas para esta localidad."; $("localityModalContent").appendChild(msg);return}
@@ -423,7 +435,7 @@ function showModalCategories(name){
  $("localityModalContent").appendChild(grid);$("localityModalContent").scrollTop=0;
 }
 function showModalBusinesses(name,category){
- selectedLocality=name;selectedCategory=category;localityModalStage="businesses";
+ selectedLocality=name;selectedCategory=category;localityModalStage="businesses";mountAdsterra($("localitiesAd"),false);
  $("localityModalTitle").textContent=category;$("localityModalSubtitle").textContent="Negocios disponibles en "+name+". Seleccioná «Ver ficha» para consultar los detalles.";
  $("localityBack").classList.remove("hidden");
  renderResults();
