@@ -113,6 +113,24 @@ input[type=search]{width:100%;padding:13px;border:1px solid var(--line);border-r
 .detail-ad iframe,.stage-ad iframe{display:block;width:320px;height:50px;max-width:100%;max-height:50px;border:0}
 @media(max-width:380px){.actions{gap:5px}.action-btn{font-size:12px;padding:11px 4px}.action-btn.detail{width:100%;grid-column:1 / -1;justify-self:stretch}}
 @media(min-width:900px){.app{padding:30px 36px 54px}.panel{padding:28px;margin:22px 0}.home-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.home-action{min-height:76px;height:76px;font-size:19px}.locality-grid,.category-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.business-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.biz{padding:22px;gap:16px}.biz-logo{width:88px;height:88px;flex-basis:88px}.biz h3{font-size:24px}.biz-meta{font-size:17px}.biz-description{font-size:18px}.action-btn{font-size:16px;min-height:54px}.logo{max-height:250px}h1{font-size:34px}h2{font-size:28px}.sub{font-size:18px}} @media(min-width:650px) and (max-width:899px){.locality-grid,.category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.business-list{grid-template-columns:repeat(2,minmax(0,1fr))}.biz{padding:19px}.biz-logo{width:80px;height:80px;flex-basis:80px}}
+.locality-modal{position:fixed;inset:0;z-index:180;display:none;background:#06283bf2;padding:0}
+.locality-modal.open{display:block}
+.locality-modal-card{width:100%;height:100%;height:100dvh;background:#f4fbff;display:flex;flex-direction:column;overflow:hidden}
+.locality-modal-header{flex:0 0 auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px;padding:20px 28px;background:#fff;border-bottom:1px solid #d6eaf4;box-shadow:0 3px 12px #07365312}
+.locality-modal-heading{text-align:center;min-width:0}
+.locality-modal-heading h2{margin:0;color:var(--navy);font-size:clamp(22px,2.2vw,30px)}
+.locality-modal-heading p{margin:4px 0 0;color:var(--muted);font-size:15px}
+.locality-modal-header .close{float:none;min-width:46px;min-height:42px;font-size:17px}
+.locality-back{min-height:42px;white-space:nowrap}
+.locality-modal-content{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:26px clamp(18px,4vw,56px) 30px}
+.locality-modal-content .locality-grid,.locality-modal-content .category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.locality-modal-content .locality-btn,.locality-modal-content .category-btn{min-height:66px;font-size:16px}
+.locality-modal-ad{flex:0 0 auto;position:relative;z-index:2;display:flex;justify-content:center;align-items:center;min-height:66px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #d6eaf4;box-shadow:0 -4px 16px #07365312}
+.locality-modal-ad .stage-ad{margin:0;height:50px;min-height:50px}
+body.locality-modal-open{overflow:hidden}
+@media(min-width:700px){.locality-modal-content .locality-grid,.locality-modal-content .category-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.locality-modal-content .locality-btn,.locality-modal-content .category-btn{min-height:76px;font-size:18px}.locality-modal-header{padding:24px 42px}.locality-modal-content{padding:34px clamp(32px,6vw,100px) 40px}}
+@media(min-width:1100px){.locality-modal-content .locality-grid,.locality-modal-content .category-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}}
+@media(max-width:480px){.locality-modal-header{grid-template-columns:auto minmax(0,1fr) auto;gap:8px;padding:13px 12px}.locality-modal-heading h2{font-size:19px}.locality-modal-heading p{font-size:12px}.locality-back{font-size:12px;padding:9px 8px}.locality-modal-content{padding:18px 14px 24px}.locality-modal-content .locality-btn,.locality-modal-content .category-btn{min-height:58px;font-size:14px}}
 </style>
 </head>
 <body>
@@ -142,16 +160,7 @@ input[type=search]{width:100%;padding:13px;border:1px solid var(--line);border-r
   </div>
   <div id="gpsStatus" class="status" aria-live="polite"></div>
 </section>
-<div class="stage-ad hidden" id="localitiesAd" aria-label="Publicidad"></div>
-<section class="panel hidden" id="localities">
-  <h2>Departamentos de Honduras</h2>
-  <p class="sub">Primero seleccioná un departamento. Después verás sus municipios con negocios disponibles.</p>
-  <div class="locality-grid" id="departmentGrid"></div>
-  <div id="municipalitySection" class="hidden" style="margin-top:24px">
-    <div class="row"><h2 id="selectedDepartmentTitle">Municipios</h2><button class="secondary" id="backDepartments">Cambiar departamento</button></div>
-    <div class="locality-grid" id="localityGrid"></div>
-  </div>
-</section>
+
 <div class="stage-ad hidden" id="domiciliosAd" aria-label="Publicidad"></div>
 <section class="panel hidden" id="domiciliosPanel">
   <div class="row"><div><h2>Domicilios</h2><p class="sub">Elegí tu localidad para consultar los servicios disponibles.</p></div><button class="secondary" id="domiciliosBack">Volver</button></div>
@@ -189,6 +198,17 @@ input[type=search]{width:100%;padding:13px;border:1px solid var(--line);border-r
 </footer>
 </main>
 <div class="banner-zone banner-bottom"><div class="banner-inner" id="bannerBottom"></div></div>
+<div class="locality-modal" id="localityModal" aria-hidden="true">
+  <section class="locality-modal-card" role="dialog" aria-modal="true" aria-label="Elegir localidad">
+    <div class="locality-modal-header">
+      <button class="secondary locality-back hidden" id="localityBack" type="button">← Volver</button>
+      <div class="locality-modal-heading"><h2 id="localityModalTitle">Departamentos de Honduras</h2><p id="localityModalSubtitle">Seleccioná el departamento que querés consultar.</p></div>
+      <button class="close" id="localityClose" type="button" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="locality-modal-content" id="localityModalContent"></div>
+    <div class="locality-modal-ad"><div class="stage-ad" id="localitiesAd" aria-label="Publicidad"></div></div>
+  </section>
+</div>
 <div class="modal" id="welcomeModal">
   <div class="modal-card">
     <button class="close" id="welcomeClose">✕</button>
@@ -336,24 +356,53 @@ function renderDomicilios(place){
  if(!rows.length){$("domiciliosResults").innerHTML+="<p>No hay servicios a domicilio activos en esta localidad.</p>";return}
  rows.forEach(d=>{const b=document.createElement("button");b.className="locality-btn";b.style.width="100%";b.style.textAlign="left";b.textContent=d.nombre_del_prestador||"Servicio a domicilio";b.addEventListener("click",()=>openDomicilioDetail(d));$("domiciliosResults").appendChild(b)})
 }
-function showJobs(){ $("domiciliosAd").classList.add("hidden");$("localitiesAd").classList.add("hidden");$("categoriesAd").classList.add("hidden");$("localities").classList.add("hidden");$("directory").classList.add("hidden");$("jobsPanel").classList.remove("hidden");$("jobsPanel").scrollIntoView({behavior:"smooth",block:"start"});gtag("event","open_jobs_section");}
-function showLocalities(){
- $("jobsPanel").classList.add("hidden");$("domiciliosAd").classList.add("hidden");$("domiciliosPanel").classList.add("hidden");$("categoriesAd").classList.add("hidden");$("localitiesAd").classList.remove("hidden");$("localities").classList.remove("hidden");$("directory").classList.add("hidden");mountAdsterra($("localitiesAd"),false);
- $("departmentGrid").innerHTML="";$("localityGrid").innerHTML="";$("municipalitySection").classList.add("hidden");selectedDepartment="";
- DEPARTMENTS.forEach(([department,capital])=>{const b=document.createElement("button");b.className="locality-btn";b.textContent=department;b.addEventListener("click",()=>showMunicipalities(department,capital));$("departmentGrid").appendChild(b)});
- $("localities").scrollIntoView({behavior:"smooth",block:"start"})
+function showJobs(){ closeLocalityModal();$("domiciliosAd").classList.add("hidden");$("localitiesAd").classList.add("hidden");$("categoriesAd").classList.add("hidden");$("directory").classList.add("hidden");$("jobsPanel").classList.remove("hidden");$("jobsPanel").scrollIntoView({behavior:"smooth",block:"start"});gtag("event","open_jobs_section");}
+function openLocalityModal(){
+ $("jobsPanel").classList.add("hidden");$("domiciliosAd").classList.add("hidden");$("domiciliosPanel").classList.add("hidden");$("categoriesAd").classList.add("hidden");$("directory").classList.add("hidden");$("results").classList.add("hidden");
+ selectedDepartment="";selectedLocality="";selectedCategory="";
+ $("localityModalContent").innerHTML="";$("localityModalTitle").textContent="Departamentos de Honduras";$("localityModalSubtitle").textContent="Seleccioná el departamento que querés consultar.";$("localityBack").classList.add("hidden");
+ DEPARTMENTS.forEach(([department])=>{const b=document.createElement("button");b.className="locality-btn";b.textContent=department;b.addEventListener("click",()=>showMunicipalities(department));$("localityModalContent").appendChild(b)});
+ $("localityModal").classList.add("open");$("localityModal").setAttribute("aria-hidden","false");document.body.classList.add("locality-modal-open");
+ mountAdsterra($("localitiesAd"),false);
 }
-function showMunicipalities(department,capital){
- selectedDepartment=department;$("selectedDepartmentTitle").textContent=department+" — municipios";$("municipalitySection").classList.remove("hidden");$("localityGrid").innerHTML="";
- const available=LOCALITIES.filter(([name,dept])=>dept===department&&businesses.some(row=>validNow(row)&&inLocality(row,name))).map(([name])=>name);
- if(businesses.some(row=>validNow(row)&&norm(row.localidad)===norm(capital))&&!available.some(n=>norm(n)===norm(capital)))available.push(capital);
- available.forEach(name=>{const b=document.createElement("button");b.className="locality-btn";b.textContent=name;b.addEventListener("click",()=>selectLocality(name));$("localityGrid").appendChild(b)});
- if(!available.length){const msg=document.createElement("p");msg.className="sub";msg.textContent="Todavía no hay negocios activos registrados en los municipios de este departamento."; $("localityGrid").appendChild(msg)}
- $("municipalitySection").scrollIntoView({behavior:"smooth",block:"start"})
+function closeLocalityModal(){
+ $("localityModal").classList.remove("open");$("localityModal").setAttribute("aria-hidden","true");document.body.classList.remove("locality-modal-open");
 }
-function selectLocality(name){$("domiciliosAd").classList.add("hidden");$("localitiesAd").classList.add("hidden");$("categoriesAd").classList.remove("hidden");selectedLocality=name;selectedCategory="";gtag("event","select_locality",{locality:name});$("currentLocality").textContent=name;$("localities").classList.add("hidden");$("directory").classList.remove("hidden");$("results").classList.add("hidden");mountAdsterra($("categoriesAd"),false);renderCategories();updateBanners();$("directory").scrollIntoView({behavior:"smooth",block:"start"})}
+function showLocalities(){openLocalityModal()}
+function businessDepartment(row){
+ return String(row.departamento||row.department||row.depto||row.nombre_departamento||"").trim();
+}
+function showMunicipalities(department){
+ selectedDepartment=department;$("localityModalTitle").textContent=department;$("localityModalSubtitle").textContent="Seleccioná un municipio con negocios disponibles.";$("localityBack").classList.remove("hidden");
+ const found=new Map();
+ businesses.filter(row=>validNow(row)).forEach(row=>{
+  const place=String(row.localidad||row.municipio||"").trim();if(!place)return;
+  let dept=businessDepartment(row);
+  if(!dept){const known=LOCALITIES.find(([name])=>norm(name)===norm(place));if(known)dept=known[1];}
+  if(norm(dept)===norm(department))found.set(norm(place),place);
+ });
+ const knownCapital=DEPARTMENTS.find(([name])=>norm(name)===norm(department))?.[1];
+ if(knownCapital&&businesses.some(row=>validNow(row)&&inLocality(row,knownCapital)))found.set(norm(knownCapital),knownCapital);
+ const names=[...found.values()].sort((a,b)=>a.localeCompare(b,"es"));
+ $("localityModalContent").innerHTML="";
+ if(!names.length){const msg=document.createElement("p");msg.className="empty";msg.textContent="Todavía no hay negocios activos registrados en los municipios de este departamento."; $("localityModalContent").appendChild(msg);return}
+ const grid=document.createElement("div");grid.className="locality-grid";
+ names.forEach(name=>{const b=document.createElement("button");b.className="locality-btn";b.textContent=name;b.addEventListener("click",()=>showModalCategories(name));grid.appendChild(b)});
+ $("localityModalContent").appendChild(grid);
+ $("localityModalContent").scrollTop=0;
+}
+function showModalCategories(name){
+ selectedLocality=name;selectedCategory="";$("localityModalTitle").textContent=name;$("localityModalSubtitle").textContent="Ahora seleccioná una categoría para ver los negocios.";
+ $("localityBack").classList.remove("hidden");$("localityModalContent").innerHTML="";
+ const cats=[...new Set(businesses.filter(b=>validNow(b)&&inLocality(b,name)).map(b=>b.categoria).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es",{sensitivity:"base"}));
+ if(!cats.length){const msg=document.createElement("p");msg.className="empty";msg.textContent="Todavía no hay categorías activas para esta localidad."; $("localityModalContent").appendChild(msg);return}
+ const grid=document.createElement("div");grid.className="category-grid";
+ cats.forEach(cat=>{const btn=document.createElement("button");btn.className="category-btn";btn.textContent=cat;btn.addEventListener("click",()=>selectLocality(name,cat));grid.appendChild(btn)});
+ $("localityModalContent").appendChild(grid);$("localityModalContent").scrollTop=0;
+}
+function selectLocality(name,category=""){closeLocalityModal();$("domiciliosAd").classList.add("hidden");$("localitiesAd").classList.add("hidden");$("categoriesAd").classList.add("hidden");selectedLocality=name;selectedCategory=category;gtag("event","select_locality",{locality:name});$("currentLocality").textContent=name;$("directory").classList.remove("hidden");renderCategories();if(category)renderResults();else $("results").classList.add("hidden");updateBanners();$("directory").scrollIntoView({behavior:"smooth",block:"start"})}
 function renderCategories(){
- $("categoriesAd").classList.remove("hidden");
+ $("categoriesAd").classList.add("hidden");
  const cats=[...new Set(businesses.filter(b=>validNow(b)&&inLocality(b,selectedLocality)).map(b=>b.categoria).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es",{sensitivity:"base"}));
  $("categoryGrid").innerHTML="";
  if(!cats.length){$("categoryGrid").innerHTML='<div class="empty">Todavía no hay categorías activas para esta localidad.</div>';return}
@@ -450,7 +499,7 @@ function initWelcome(){
  $("welcomeGps").addEventListener("click",()=>{hideModal("welcomeModal");findLocalityByGPS()})
 }
 async function init(){
- $("manualBtn").addEventListener("click",showLocalities);$("gpsBtn").addEventListener("click",findLocalityByGPS);$("changeLocality").addEventListener("click",showLocalities);$("backDepartments").addEventListener("click",()=>{$("municipalitySection").classList.add("hidden");$("departmentGrid").scrollIntoView({behavior:"smooth",block:"start"})});
+ $("manualBtn").addEventListener("click",showLocalities);$("gpsBtn").addEventListener("click",findLocalityByGPS);$("changeLocality").addEventListener("click",showLocalities);$("localityClose").addEventListener("click",closeLocalityModal);$("localityBack").addEventListener("click",()=>{if(selectedLocality){selectedLocality="";showMunicipalities(selectedDepartment)}else{selectedDepartment="";$("localityModalTitle").textContent="Departamentos de Honduras";$("localityModalSubtitle").textContent="Seleccioná el departamento que querés consultar.";$("localityBack").classList.add("hidden");$("localityModalContent").innerHTML="";DEPARTMENTS.forEach(([department])=>{const b=document.createElement("button");b.className="locality-btn";b.textContent=department;b.addEventListener("click",()=>showMunicipalities(department));$("localityModalContent").appendChild(b)});$("localityModalContent").scrollTop=0}});
   $("jobsBtn").addEventListener("click",showJobs);
   $("domiciliosBtn").addEventListener("click",showDomicilios);
   $("domiciliosBack").addEventListener("click",()=>{$("domiciliosPanel").classList.add("hidden");$("domiciliosAd").classList.add("hidden");$("localitiesAd").classList.add("hidden");window.scrollTo({top:0,behavior:"smooth"})});
