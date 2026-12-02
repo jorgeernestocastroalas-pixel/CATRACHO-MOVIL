@@ -125,15 +125,15 @@ input[type=search]{width:100%;padding:13px;border:1px solid var(--line);border-r
 .locality-modal-content{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:26px clamp(18px,4vw,56px) 30px}
 .locality-modal-content .locality-grid,.locality-modal-content .category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .locality-modal-content .locality-btn,.locality-modal-content .category-btn{min-height:66px;font-size:16px}
-.locality-modal-ad{flex:0 0 auto;position:relative;z-index:2;display:flex;justify-content:center;align-items:center;min-height:66px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #d6eaf4;box-shadow:0 -4px 16px #07365312}
-.locality-modal-ad .stage-ad{margin:0;width:min(100%,728px);height:90px;min-height:90px;max-height:90px;flex:0 0 90px}
+.locality-modal-ad{flex:0 0 auto;position:relative;z-index:2;display:flex;justify-content:center;align-items:center;height:66px;min-height:66px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #d6eaf4;box-shadow:0 -4px 16px #07365312}
+.locality-modal-ad .stage-ad{display:flex;justify-content:center;align-items:center;margin:0 auto;width:320px;max-width:100%;height:50px;min-height:50px;max-height:50px;flex:0 0 50px;overflow:hidden}
 .locality-modal-content .modal-results-location{margin:0 0 16px;color:var(--navy);font-size:clamp(17px,2vw,22px)}
 .locality-modal-content .modal-business-list{grid-template-columns:1fr;gap:14px}
 .locality-modal-content .biz{padding:14px}
 body.locality-modal-open{overflow:hidden}
 @media(min-width:700px){.locality-modal-content .modal-business-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.locality-modal-content .biz{padding:20px}}
 @media(min-width:1100px){.locality-modal-content .modal-business-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}}
-@media(max-width:480px){.locality-modal-ad .stage-ad{height:50px;min-height:50px;max-height:50px;flex-basis:50px}}
+@media(max-width:480px){.locality-modal-ad{height:66px;min-height:66px}.locality-modal-ad .stage-ad{height:50px;min-height:50px;max-height:50px;flex-basis:50px}}
 @media(min-width:700px){.locality-modal-content .locality-grid,.locality-modal-content .category-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.locality-modal-content .locality-btn,.locality-modal-content .category-btn{min-height:76px;font-size:18px}.locality-modal-header{padding:24px 42px}.locality-modal-content{padding:34px clamp(32px,6vw,100px) 40px}}
 @media(min-width:1100px){.locality-modal-content .locality-grid,.locality-modal-content .category-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}}
 @media(max-width:480px){.locality-modal-header{grid-template-columns:auto minmax(0,1fr) auto;gap:8px;padding:13px 12px}.locality-modal-heading h2{font-size:19px}.locality-modal-heading p{font-size:12px}.locality-back{font-size:12px;padding:9px 8px}.locality-modal-content{padding:18px 14px 24px}.locality-modal-content .locality-btn,.locality-modal-content .category-btn{min-height:58px;font-size:14px}}
@@ -347,7 +347,7 @@ function integrarDomiciliosAlDirectorio(){
 function showDomicilios(){
  domicilioVisitOffset=(Number(localStorage.getItem("cm_domicilio_visit_offset")||0)+1)%Math.max(domicilios.length,1);
  localStorage.setItem("cm_domicilio_visit_offset",String(domicilioVisitOffset));
- $("jobsPanel").classList.add("hidden");$("localities").classList.add("hidden");$("localitiesAd").classList.add("hidden");$("directory").classList.add("hidden");$("categoriesAd").classList.add("hidden");
+ $("jobsPanel").classList.add("hidden");$("localitiesAd").classList.add("hidden");$("directory").classList.add("hidden");$("categoriesAd").classList.add("hidden");
  $("domiciliosAd").classList.remove("hidden");mountAdsterra($("domiciliosAd"),false);
  $("domiciliosPanel").classList.remove("hidden");$("domiciliosLocalities").innerHTML="";$("domiciliosResults").innerHTML="";
  const places=[...new Set(domicilios.filter(active).map(d=>domicilioPlace(d)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
@@ -483,12 +483,11 @@ function openDetail(item){
 function bannerMatches(banner,position){return validNow(banner)&&norm(banner.posicion)===norm(position)&&inLocality(banner,selectedLocality)}
 function mountAdsterra(container,scaled=true){
  if(!container)return;container.innerHTML="";
- const wide=container.id==="localitiesAd";
- const width=wide?728:320,height=wide?90:50,key=wide?CFG.adsterra728Key:CFG.adsterra320x50Key;
+ const width=320,height=50,key=CFG.adsterra320x50Key;
  if(!key)return;
- container.style.width=wide?"min(100%,728px)":"100%";
+ container.style.display="flex";container.style.justifyContent="center";container.style.alignItems="center";container.style.width="100%";
  container.style.height=height+"px";container.style.minHeight=height+"px";container.style.maxHeight=height+"px";
- const frame=document.createElement("iframe");frame.width=String(width);frame.height=String(height);frame.title="Publicidad";frame.scrolling="no";frame.style.display="block";frame.style.width=wide?"min(100%,728px)":"320px";frame.style.height=height+"px";frame.style.maxWidth="100%";frame.style.border="0";
+ const frame=document.createElement("iframe");frame.width=String(width);frame.height=String(height);frame.title="Publicidad";frame.scrolling="no";frame.style.display="block";frame.style.width="320px";frame.style.height="50px";frame.style.maxWidth="100%";frame.style.border="0";frame.style.flex="0 0 320px";
  frame.srcdoc='<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;width:'+width+'px;height:'+height+'px;overflow:hidden"></body></html>';
  frame.addEventListener("load",()=>{try{const doc=frame.contentDocument;if(!doc)return;const options=doc.createElement("script");options.textContent="var atOptions = "+JSON.stringify({key,format:"iframe",height,width,params:{}})+";";const ad=doc.createElement("script");ad.async=true;ad.setAttribute("data-cfasync","false");ad.src=CFG.adsterraSrcBase+key;doc.head.appendChild(options);doc.body.appendChild(ad)}catch(error){console.warn("No se pudo iniciar el anuncio:",error)}},{once:true});
  container.appendChild(frame)
