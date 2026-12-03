@@ -368,18 +368,20 @@ function fetchNegociosNuevos(){
  });
 }
 function normalizarNegocioNuevo(row,destacado){
- const get=(...keys)=>{for(const key of keys){const value=row[norm(key)];if(value!==undefined&&value!==null&&String(value).trim()!=="")return String(value).trim()}return ""};
+ const cleanKey=value=>norm(value).replace(/[^a-z0-9]/g,"");
+ const source=Object.fromEntries(Object.entries(row||{}).map(([key,value])=>[cleanKey(key),value]));
+ const get=(...keys)=>{for(const key of keys){const value=source[cleanKey(key)];if(value!==undefined&&value!==null&&String(value).trim()!=="")return String(value).trim()}return ""};
  return {
   negocio:get("nombre del negocio","negocio","nombre"),
   departamento:get("departamento"),
   localidad:get("municipio","localidad"),
   categoria:get("categoria"),
-  detalle:get("descripcion amplia","descripcion del negocio","descripcion ampliada","descripcion breve"),
+  detalle:get("descripcion amplia","descripcion del negocio","descripcion ampliada","descripcion breve","descripcion"),
   logotipo:get("logotipo url","logotipo","logo"),
   tel1:get("whatsapp"),
   tel2:"",
   direccion:get("direccion (opcional)","direccion"),
-  horario:get("horario de atencion"),
+  horario:get("horario de atencion","horarios de atencion","horario","horarios"),
   google_maps:get("google maps url"),
   activo:"SÍ",
   destacado:destacado?"SÍ":"NO",
