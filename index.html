@@ -295,12 +295,9 @@ body.locality-modal-open{overflow:hidden}
   </div>
 </div>
 <script>
-const SHEET_ID="1pNxzGifuhHza8Kv3r6eogyqK6TGvw6gmZhAeLexnaSg";
 const NEGOCIOS_API="https://script.google.com/macros/s/AKfycbwv3dNNHCJMahdOsr1vVRaLpEQDxAwcDHSG_oJ74HMxBKeVkVFn657Y8TDVLWIa8gCi0A/exec";
 const CFG={
-  directorio:`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Directorio`,
   banners:`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Banners`,
-  domicilios:"https://docs.google.com/spreadsheets/d/1s13bV645ptSWYvU_cBGn6NQuphk7DUvwyoBfdAP8EBw/gviz/tq?tqx=out:csv&sheet=Domicilios",
   adminWhatsApp:"50488362713",
   adminMessage:"Hola, quiero anunciar mi negocio en Catracho Móvil.",
   supportUrl:"https://guia.puntoventa.shop/2026/11/campana-solidaria-local-con-un-clic.html",
@@ -374,13 +371,14 @@ function normalizarNegocioNuevo(row,destacado){
  const get=(...keys)=>{for(const key of keys){const value=row[norm(key)];if(value!==undefined&&value!==null&&String(value).trim()!=="")return String(value).trim()}return ""};
  return {
   negocio:get("nombre del negocio","negocio","nombre"),
-  localidad:get("localidad"),
+  departamento:get("departamento"),
+  localidad:get("municipio","localidad"),
   categoria:get("categoria"),
   detalle:get("descripcion del negocio","descripcion ampliada","descripcion breve"),
   logotipo:get("logotipo url","logotipo","logo"),
   tel1:get("whatsapp"),
   tel2:"",
-  direccion:get("direccion"),
+  direccion:get("direccion (opcional)","direccion"),
   horario:get("horario de atencion"),
   google_maps:get("google maps url"),
   activo:"SÍ",
@@ -655,22 +653,28 @@ async function init(){
  $("advertiseLink").href=waUrl(CFG.adminWhatsApp,CFG.adminMessage);
   try{
    const resultados=await Promise.all([
-    fetchSheet(CFG.directorio),
     fetchSheet(CFG.banners),
-    fetchNegociosNuevos().catch(error=>{console.warn("Nueva plantilla de negocios:",error);return []})
+    fetchNegociosNuevos()
    ]);
-   businesses=resultados[0].concat(resultados[2]);
-   campaigns=resultados[1];
+   campaigns=resultados[0];
+   businesses=resultados[1];
+   domicilios=businesses.filter(b=>norm(b.categoria)==="domicilios").map(b=>({
+    nombre_del_prestador:b.negocio,
+    municipio:b.localidad,
+    whatsapp:b.tel1,
+    telefono:b.tel1,
+    servicio_ofrecido:b.detalle,
+    direccion_o_punto_de_referencia:b.direccion,
+    horario_de_atencion:b.horario,
+    logotipo:b.logotipo,
+    activo:b.activo,
+    categoria:b.categoria
+   }));
    $("gpsStatus").textContent="";
-  }catch(e){
-   $("gpsStatus").textContent="No se pudieron cargar los negocios y anuncios. Revisá que las hojas estén compartidas como “Cualquier persona con el enlace: lector”. Detalle: "+e.message;
-  }
-  try{
-   domicilios=await fetchSheet(CFG.domicilios);
-   integrarDomiciliosAlDirectorio();
    $("domiciliosStatus").textContent="";
   }catch(e){
-   $("domiciliosStatus").textContent="La sección Domicilios no pudo cargar sus datos. Revisá que la hoja Domicilios esté compartida como lector.";
+   $("gpsStatus").textContent="No se pudieron cargar los negocios desde Catracho Definitiva. Detalle: "+e.message;
+   $("domiciliosStatus").textContent="";
   }
   updateBanners();initWelcome()
 }
