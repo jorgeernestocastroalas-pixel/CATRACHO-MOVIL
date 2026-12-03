@@ -261,7 +261,7 @@ body.locality-modal-open{overflow:hidden}
   </div>
 </section>
 <footer>
-  <a class="footer-ad" id="advertiseLink" href="#">Publicidad</a>
+  <a class="footer-ad" id="advertiseLink" href="#">Soporte</a>
   <a class="footer-help" href="https://guia.puntoventa.shop/2026/11/campana-solidaria-local-con-un-clic.html" target="_blank" rel="noopener">Ayuda humanitaria</a>
 </footer>
 </main>
@@ -301,7 +301,7 @@ const NEGOCIOS_API="https://script.google.com/macros/s/AKfycbwv3dNNHCJMahdOsr1vV
 const CFG={
   adminWhatsApp:"50488362713",
   adminMessage:"Hola, quiero anunciar mi negocio en Catracho Móvil.",
-  supportUrl:"https://guia.puntoventa.shop/2026/11/campana-solidaria-local-con-un-clic.html",
+  supportUrl:"https://wa.me/50488362713?text="+encodeURIComponent("Hola, necesito ayuda con Catracho Móvil."),
   rotationMs:6000,
   adsterra320x50Key:"f0790f0b6da44120e1c6c4bc8bcb72bb",
   adsterra728Key:"94a60368d80726e04cbdceea35d7410e",
@@ -351,6 +351,14 @@ function inLocality(row,name){
  if(flag!==undefined && flag!=="")return yes(flag);
  return norm(row.localidad||"")===norm(name);
 }
+function matchesDirectoryLocality(row,name){
+ if(inLocality(row,name))return true;
+ if(!row.__nuevaPlantilla || norm(row.cobertura)!=="nacional" || !yes(row.destacado))return false;
+ const place=LOCALITIES.find(([locality])=>norm(locality)===norm(name));
+ const capital=DEPARTMENTS.find(([department,city])=>norm(city)===norm(name));
+ const department=place?place[1]:(capital?capital[0]:"");
+ return !!department && norm(row.departamento)===norm(department);
+}
 function fetchNegociosNuevos(){
  return new Promise((resolve,reject)=>{
   const callback="cmNegocios_"+Date.now()+"_"+Math.floor(Math.random()*100000);
@@ -387,6 +395,7 @@ function normalizarNegocioNuevo(row,destacado){
   banner:get("banner","banner url","imagen banner","url banner"),
   sitio_web:get("sitio web","sitio web enlace","sitio web enlace opcional","website","pagina web","página web","url sitio web"),
   google_maps:get("google maps url","google maps enlace","google maps"),
+  cobertura:get("cobertura"),
   activo:"SÍ",
   destacado:destacado?"SÍ":"NO",
   __nuevaPlantilla:true
@@ -501,6 +510,8 @@ function showMunicipalities(department){
   if(!dept){const known=LOCALITIES.find(([name])=>norm(name)===norm(place));if(known)dept=known[1];}
   if(norm(dept)===norm(department))found.set(norm(place),place);
  });
+ const hasNationalFeatured=businesses.some(row=>validNow(row)&&yes(row.destacado)&&row.__nuevaPlantilla&&norm(row.cobertura)==="nacional");
+ if(hasNationalFeatured&&knownCapital)found.set(norm(knownCapital),knownCapital);
  const knownCapital=DEPARTMENTS.find(([name])=>norm(name)===norm(department))?.[1];
  if(knownCapital&&businesses.some(row=>validNow(row)&&inLocality(row,knownCapital)))found.set(norm(knownCapital),knownCapital);
  const names=[...found.values()].sort((a,b)=>a.localeCompare(b,"es"));
@@ -514,7 +525,7 @@ function showMunicipalities(department){
 function showModalCategories(name){
  selectedLocality=name;selectedCategory="";localityModalStage="categories";mountAdsterra($("localitiesAd"),false);$("localityModalTitle").textContent=name;$("localityModalSubtitle").textContent="Ahora seleccioná una categoría para ver los negocios.";
  $("localityBack").classList.remove("hidden");$("localityModalContent").innerHTML="";
- const cats=[...new Set(businesses.filter(b=>validNow(b)&&inLocality(b,name)).map(b=>b.categoria).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es",{sensitivity:"base"}));
+ const cats=[...new Set(businesses.filter(b=>validNow(b)&&matchesDirectoryLocality(b,name)).map(b=>b.categoria).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es",{sensitivity:"base"}));
  if(!cats.length){const msg=document.createElement("p");msg.className="empty";msg.textContent="Todavía no hay categorías activas para esta localidad."; $("localityModalContent").appendChild(msg);return}
  const grid=document.createElement("div");grid.className="category-grid";
  cats.forEach(cat=>{const btn=document.createElement("button");btn.className="category-btn";btn.textContent=cat;btn.addEventListener("click",()=>showModalBusinesses(name,cat));grid.appendChild(btn)});
@@ -545,7 +556,7 @@ function renderCategories(){
 function renderResults(){
  $("categoriesAd").classList.add("hidden");
  if(!$("localityModal").classList.contains("open"))mountAdsterra($("resultsAd"),false);
- const rows=businesses.filter(b=>validNow(b)&&inLocality(b,selectedLocality)&&(!selectedCategory||b.categoria===selectedCategory));
+ const rows=businesses.filter(b=>validNow(b)&&matchesDirectoryLocality(b,selectedLocality)&&(!selectedCategory||b.categoria===selectedCategory));
  rows.sort((a,b)=>(yes(b.destacado)?1:0)-(yes(a.destacado)?1:0)||String(a.negocio).localeCompare(String(b.negocio),"es"));
  $("results").classList.remove("hidden");$("resultsTitle").textContent=(selectedCategory||"Todos los negocios")+ ` (${rows.length})`;$("businessList").innerHTML="";
  if(!rows.length){$("businessList").innerHTML='<div class="empty">No hay negocios activos en esta categoría.</div>';return}
@@ -661,7 +672,8 @@ async function init(){
  $("clearCategory").addEventListener("click",()=>{selectedCategory="";renderCategories();$("results").classList.add("hidden")});
  $("detailClose").addEventListener("click",()=>hideModal("detailModal"));
  $("detailModal").addEventListener("click",e=>{if(e.target.id==="detailModal")hideModal("detailModal")});
- $("advertiseLink").href=waUrl(CFG.adminWhatsApp,CFG.adminMessage);
+ $("advertiseLink").href=waUrl(CFG.adminWhatsApp,"Hola, necesito ayuda o soporte con Catracho Móvil.");
+ $("advertiseLink").textContent="Soporte";
   try{
    businesses=await fetchNegociosNuevos();
    campaigns=[];
