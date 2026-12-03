@@ -297,7 +297,6 @@ body.locality-modal-open{overflow:hidden}
 <script>
 const NEGOCIOS_API="https://script.google.com/macros/s/AKfycbwv3dNNHCJMahdOsr1vVRaLpEQDxAwcDHSG_oJ74HMxBKeVkVFn657Y8TDVLWIa8gCi0A/exec";
 const CFG={
-  banners:`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Banners`,
   adminWhatsApp:"50488362713",
   adminMessage:"Hola, quiero anunciar mi negocio en Catracho Móvil.",
   supportUrl:"https://guia.puntoventa.shop/2026/11/campana-solidaria-local-con-un-clic.html",
@@ -652,12 +651,8 @@ async function init(){
  $("detailModal").addEventListener("click",e=>{if(e.target.id==="detailModal")hideModal("detailModal")});
  $("advertiseLink").href=waUrl(CFG.adminWhatsApp,CFG.adminMessage);
   try{
-   const resultados=await Promise.all([
-    fetchSheet(CFG.banners),
-    fetchNegociosNuevos()
-   ]);
-   campaigns=resultados[0];
-   businesses=resultados[1];
+   businesses=await fetchNegociosNuevos();
+   campaigns=[];
    domicilios=businesses.filter(b=>norm(b.categoria)==="domicilios").map(b=>({
     nombre_del_prestador:b.negocio,
     municipio:b.localidad,
