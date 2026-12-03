@@ -332,6 +332,7 @@ function setupPWAInstall(){
  if(!isStandalone()&&!localStorage.getItem("cm_install_choice")){screen.classList.remove("hidden");document.body.classList.add("install-open")}
 }
 const norm=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+function esCategoriaDomicilio(categoria){const c=norm(categoria);return /(^|[^a-z])(domicilio|domicilios|mandado)([^a-z]|$)/.test(c)}
 const yes=v=>["si","sí","yes","true","1","activo"].includes(norm(v));
 function csvParse(src){
  const rows=[];let row=[],val="",quoted=false;
@@ -653,7 +654,7 @@ async function init(){
   try{
    businesses=await fetchNegociosNuevos();
    campaigns=[];
-   domicilios=businesses.filter(b=>norm(b.categoria)==="domicilios").map(b=>({
+   domicilios=businesses.filter(b=>esCategoriaDomicilio(b.categoria)).map(b=>({
     nombre_del_prestador:b.negocio,
     municipio:b.localidad,
     whatsapp:b.tel1,
