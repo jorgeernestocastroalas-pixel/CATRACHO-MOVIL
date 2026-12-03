@@ -163,6 +163,16 @@ body.locality-modal-open{overflow:hidden}
 @media(min-width:700px){.locality-modal-content .locality-grid,.locality-modal-content .category-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.locality-modal-content .locality-btn,.locality-modal-content .category-btn{min-height:76px;font-size:18px}.locality-modal-header{padding:24px 42px}.locality-modal-content{padding:34px clamp(32px,6vw,100px) 40px}}
 @media(min-width:1100px){.locality-modal-content .locality-grid,.locality-modal-content .category-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}}
 @media(max-width:480px){.locality-modal-header{grid-template-columns:auto minmax(0,1fr) auto;gap:8px;padding:13px 12px}.locality-modal-heading h2{font-size:19px}.locality-modal-heading p{font-size:12px}.locality-back{font-size:12px;padding:9px 8px}.locality-modal-content{padding:18px 14px 24px}.locality-modal-content .locality-btn,.locality-modal-content .category-btn{min-height:58px;font-size:14px}}
+
+.register-form{display:grid;gap:14px;max-width:900px;margin:0 auto}
+.register-form label{display:grid;gap:6px;font-weight:750;color:var(--navy)}
+.register-form input,.register-form select,.register-form textarea{width:100%;min-width:0;border:1px solid #9bcce4;border-radius:10px;background:#fff;padding:13px 14px;color:var(--ink);font:inherit}
+.register-form textarea{resize:vertical}
+.register-form small{font-size:12px;font-weight:500;color:var(--muted)}
+.register-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.register-form button{min-height:52px}
+@media(max-width:600px){.register-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -189,9 +199,33 @@ body.locality-modal-open{overflow:hidden}
     <button class="secondary home-action" id="manualBtn">Elegir localidad</button>
     <button class="secondary home-action" id="jobsBtn">EMPLEOS</button>
     <button class="secondary home-action" id="domiciliosBtn">DOMICILIOS</button>
+    <button class="secondary home-action" id="registerBtn">REGISTRA TU NEGOCIO</button>
   </div>
   <div id="gpsStatus" class="status" aria-live="polite"></div>
 </section>
+
+
+<section class="panel hidden" id="registerPanel">
+  <div class="row"><div><h2>Registrá tu negocio gratis</h2><p class="sub">Completá los datos para solicitar tu incorporación a Catracho Móvil.</p></div><button class="secondary" id="registerBack" type="button">Volver</button></div>
+  <div class="notice" style="margin-bottom:16px">El registro es gratuito. Tu negocio quedará pendiente de revisión y no aparecerá publicado hasta que sea aprobado. El logotipo es opcional; no subás fotografías personales en ese campo.</div>
+  <form id="businessRegisterForm" class="register-form">
+    <label>Nombre del negocio *<input name="nombre del negocio" required maxlength="100" autocomplete="organization" placeholder="Nombre comercial"></label>
+    <div class="register-grid">
+      <label>Departamento *<select name="departamento" id="registerDepartment" required><option value="">Seleccioná el departamento</option></select></label>
+      <label>Municipio o ciudad *<input name="municipio" required maxlength="80" placeholder="Escribí tu municipio"></label>
+    </div>
+    <label>Dirección o punto de referencia *<input name="direccion" required maxlength="220" placeholder="Barrio, colonia, calle o referencia"></label>
+    <label>WhatsApp del negocio *<input name="whatsapp" required type="tel" inputmode="tel" maxlength="25" placeholder="Ej. 9999-9999"></label>
+    <label>Categoría *<input name="categoria" required maxlength="70" placeholder="Ej. Restaurante, ropa, belleza"></label>
+    <label>Descripción breve del negocio *<textarea name="descripcion breve" required maxlength="300" rows="4" placeholder="Contanos brevemente qué ofrece tu negocio (máximo 300 caracteres)."></textarea><small><span id="descriptionCount">0</span>/300 caracteres</small></label>
+    <label>Enlace del logotipo (opcional)<input name="logotipo url" type="url" maxlength="500" placeholder="https://..."><small>Si no tenés un enlace directo al logotipo, dejá este campo vacío.</small></label>
+    <input type="hidden" name="tipo de ficha" value="GRATUITA">
+    <input type="hidden" name="activo" value="NO">
+    <button class="primary" type="submit" id="registerSubmit">Enviar registro gratuito</button>
+    <p class="status" id="registerStatus" aria-live="polite"></p>
+  </form>
+</section>
+<iframe name="registerResponseFrame" id="registerResponseFrame" class="hidden" title="Respuesta del registro"></iframe>
 
 <div class="stage-ad hidden" id="domiciliosAd" aria-label="Publicidad"></div>
 <section class="panel hidden" id="domiciliosPanel">
@@ -397,6 +431,46 @@ function renderDomicilios(place){
  rows.forEach(d=>{const card=document.createElement("article");card.className="biz domicilio-list-card";const info=document.createElement("div");info.className="domicilio-list-info";const title=document.createElement("h3");title.textContent=d.nombre_del_prestador||"Servicio a domicilio";info.appendChild(title);const locality=document.createElement("p");locality.className="biz-meta";const municipio=String(d["municipio_(opcional)"]||d.municipio||"").trim();locality.textContent=municipio&&norm(municipio)!==norm(place)?place+" · "+municipio:place;info.appendChild(locality);card.appendChild(info);const action=document.createElement("button");action.type="button";action.className="action-btn detail";action.textContent="Ver ficha";action.addEventListener("click",()=>openDomicilioDetail(d));card.appendChild(action);grid.appendChild(card)});
  content.appendChild(grid);content.scrollTop=0;
 }
+function openRegister(){
+ closeLocalityModal();
+ ["domiciliosPanel","jobsPanel","directory"].forEach(id=>$(id).classList.add("hidden"));
+ $("registerPanel").classList.remove("hidden");
+ $("registerPanel").scrollIntoView({behavior:"smooth",block:"start"});
+ gtag("event","open_business_registration");
+}
+function setupBusinessRegistration(){
+ const select=$("registerDepartment");
+ DEPARTMENTS.forEach(([name])=>{const option=document.createElement("option");option.value=name;option.textContent=name;select.appendChild(option)});
+ const description=$('businessRegisterForm').elements['descripcion breve'];
+ description.addEventListener("input",()=>{$("descriptionCount").textContent=String(description.value.length)});
+ $("registerBack").addEventListener("click",()=>{$("registerPanel").classList.add("hidden");window.scrollTo({top:0,behavior:"smooth"})});
+ $("businessRegisterForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const form=event.currentTarget;
+  if(!form.reportValidity())return;
+  const button=$("registerSubmit"),status=$("registerStatus");
+  button.disabled=true;button.textContent="Enviando…";
+  status.textContent="Enviando tu solicitud para revisión…";
+  const payload=new URLSearchParams();
+  for(const [key,value] of new FormData(form).entries())payload.append(key,String(value).trim());
+  payload.set("localidad",payload.get("municipio"));
+  payload.set("estado","PENDIENTE");
+  payload.set("origen","AUTORREGISTRO");
+  try{
+   const response=await fetch(NEGOCIOS_API,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:payload.toString(),redirect:"follow"});
+   const body=await response.text();
+   let result=null;
+   try{result=JSON.parse(body)}catch(_){}
+   if(!response.ok||!result||result.success!==true)throw new Error(result&&result.error?result.error:"El servidor no confirmó que el registro se guardó. No vuelvas a enviarlo todavía; contactanos para verificarlo.");
+   form.reset();$("descriptionCount").textContent="0";
+   status.textContent="¡Solicitud recibida! Tu negocio quedó pendiente de revisión. Te contactaremos cuando sea aprobado.";
+   gtag("event","business_registration_submitted",{department:payload.get("departamento"),category:payload.get("categoria")});
+  }catch(error){
+   status.textContent="No pudimos confirmar el envío: "+error.message+" Podés escribirnos por WhatsApp para completar el registro.";
+   console.error("Registro de negocio:",error);
+  }finally{button.disabled=false;button.textContent="Enviar registro gratuito"}
+ });
+}
 function showJobs(){ closeLocalityModal();$("domiciliosAd").classList.add("hidden");$("localitiesAd").classList.add("hidden");$("categoriesAd").classList.add("hidden");$("directory").classList.add("hidden");$("jobsPanel").classList.remove("hidden");$("jobsPanel").scrollIntoView({behavior:"smooth",block:"start"});gtag("event","open_jobs_section");}
 function openLocalityModal(){
  localityModalStage="departments";
@@ -570,6 +644,8 @@ function initWelcome(){
 async function init(){
  $("manualBtn").addEventListener("click",showLocalities);$("gpsBtn").addEventListener("click",findLocalityByGPS);$("changeLocality").addEventListener("click",showLocalities);$("localityClose").addEventListener("click",closeLocalityModal);$("localityBack").addEventListener("click",()=>{if(localityModalStage==="domicilio-list"){showDomicilios();}else if(localityModalStage==="businesses"){showModalCategories(selectedLocality)}else if(localityModalStage==="domicilio-localities"){closeLocalityModal()}else if(selectedLocality){selectedLocality="";localityModalStage="municipalities";showMunicipalities(selectedDepartment)}else{localityModalStage="departments";selectedDepartment="";$("localityModalTitle").textContent="Departamentos de Honduras";$("localityModalSubtitle").textContent="Seleccioná el departamento que querés consultar.";$("localityBack").classList.add("hidden");$("localityModalContent").innerHTML="";const grid=document.createElement("div");grid.className="locality-grid";DEPARTMENTS.forEach(([department])=>{const b=document.createElement("button");b.className="locality-btn";b.textContent=department;b.addEventListener("click",()=>showMunicipalities(department));grid.appendChild(b)});$("localityModalContent").appendChild(grid);$("localityModalContent").scrollTop=0}});
   $("jobsBtn").addEventListener("click",showJobs);
+  $("registerBtn").addEventListener("click",openRegister);
+  setupBusinessRegistration();
   $("domiciliosBtn").addEventListener("click",showDomicilios);
   $("domiciliosBack").addEventListener("click",()=>{$("domiciliosPanel").classList.add("hidden");$("domiciliosAd").classList.add("hidden");$("localitiesAd").classList.add("hidden");window.scrollTo({top:0,behavior:"smooth"})});
  $("jobsBack").addEventListener("click",()=>{$("jobsPanel").classList.add("hidden");window.scrollTo({top:0,behavior:"smooth"})});
