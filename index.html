@@ -332,7 +332,7 @@ function setupPWAInstall(){
  if(!isStandalone()&&!localStorage.getItem("cm_install_choice")){screen.classList.remove("hidden");document.body.classList.add("install-open")}
 }
 const norm=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
-function esCategoriaDomicilio(categoria){const c=norm(categoria);return /(^|[^a-z])(domicilio|domicilios|mandado)([^a-z]|$)/.test(c)}
+function esCategoriaDomicilio(categoria){const c=norm(categoria);return c.includes("domicil")||c.includes("mandad")}
 const yes=v=>["si","sí","yes","true","1","activo"].includes(norm(v));
 function csvParse(src){
  const rows=[];let row=[],val="",quoted=false;
@@ -374,7 +374,7 @@ function normalizarNegocioNuevo(row,destacado){
   departamento:get("departamento"),
   localidad:get("municipio","localidad"),
   categoria:get("categoria"),
-  detalle:get("descripcion del negocio","descripcion ampliada","descripcion breve"),
+  detalle:get("descripcion amplia","descripcion del negocio","descripcion ampliada","descripcion breve"),
   logotipo:get("logotipo url","logotipo","logo"),
   tel1:get("whatsapp"),
   tel2:"",
