@@ -287,7 +287,7 @@ body.locality-modal-open{overflow:hidden}
 <div class="modal" id="detailModal">
   <div class="modal-card" role="dialog" aria-modal="true" aria-label="Ficha del negocio">
     <button class="close" id="detailClose">✕</button>
-    <div class="detail-business-logo hidden" id="detailLogoWrap"><img id="detailLogo" alt="Logotipo del negocio" style="display:block;width:92px;height:92px;object-fit:contain;margin:8px auto 14px;border-radius:14px;background:#f2f8fb;padding:6px"></div><h2 id="detailName"></h2><p id="detailDescription"></p><p id="detailAddress"></p>
+    <div class="detail-banner-wrap hidden" id="detailBannerWrap" style="width:100%;margin:8px 0 16px"><img id="detailBanner" alt="Banner promocional del negocio" style="display:block;width:100%;max-height:400px;aspect-ratio:3/1;object-fit:cover;border-radius:14px"></div><div class="detail-business-logo hidden" id="detailLogoWrap"><img id="detailLogo" alt="Logotipo del negocio" style="display:block;width:92px;height:92px;object-fit:contain;margin:8px auto 14px;border-radius:14px;background:#f2f8fb;padding:6px"></div><h2 id="detailName"></h2><p id="detailDescription"></p><p id="detailAddress"></p>
     <p id="detailExtra" style="white-space:pre-line;margin:8px 0"></p>
     <div class="actions" id="detailActions"></div>
     <p id="detailSponsor" style="text-align:center;font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--navy);margin:8px 0 2px">PATROCINADOR</p>
@@ -382,6 +382,7 @@ function normalizarNegocioNuevo(row,destacado){
   tel2:"",
   direccion:get("direccion (opcional)","direccion"),
   horario:get("horario de atencion","horarios de atencion","horario","horarios"),
+  banner:get("banner","banner url","imagen banner","url banner"),
   google_maps:get("google maps url"),
   activo:"SÍ",
   destacado:destacado?"SÍ":"NO",
@@ -594,7 +595,7 @@ async function shareBusiness(item){
 }
 function openDetail(item){
  gtag("event","view_business_detail",{business_name:item.negocio||"Negocio",locality:selectedLocality,category:item.categoria||""});
- $("detailName").textContent=item.negocio||"Ficha comercial";$("detailDescription").textContent=item.detalle||"";$("detailAddress").textContent=item.direccion?"📍 "+item.direccion:"";const extra=[];if(item.horario)extra.push("Horario: "+item.horario);if(item.google_maps)extra.push("Ubicación en Google Maps: "+item.google_maps);if(item.__domicilioExtra)extra.push(item.__domicilioExtra);$("detailExtra").textContent=extra.join("\n");$("detailSponsor").classList.add("hidden");const logoUrl=String(item.logotipo||item.logo||item.logo_url||item.url_logo||item.imagen_logo||"").trim();$("detailLogo").src=logoUrl;$("detailLogoWrap").classList.toggle("hidden",!logoUrl);
+ $("detailName").textContent=item.negocio||"Ficha comercial";$("detailDescription").textContent=item.detalle||"";$("detailAddress").textContent=item.direccion?"📍 "+item.direccion:"";const extra=[];if(item.horario)extra.push("Horario: "+item.horario);if(item.google_maps)extra.push("Ubicación en Google Maps: "+item.google_maps);if(item.__domicilioExtra)extra.push(item.__domicilioExtra);$("detailExtra").textContent=extra.join("\n");$("detailSponsor").classList.add("hidden");const bannerUrl=String(item.banner||item.banner_url||item.imagen_banner||"").trim();const bannerWrap=$("detailBannerWrap");const bannerImage=$("detailBanner");bannerImage.onload=()=>bannerWrap.classList.remove("hidden");bannerImage.onerror=()=>bannerWrap.classList.add("hidden");if(bannerUrl){bannerImage.src=bannerUrl}else{bannerImage.removeAttribute("src");bannerWrap.classList.add("hidden")}const logoUrl=String(item.logotipo||item.logo||item.logo_url||item.url_logo||item.imagen_logo||"").trim();$("detailLogo").src=logoUrl;$("detailLogoWrap").classList.toggle("hidden",!logoUrl);
  const wrap=$("detailActions");wrap.innerHTML="";
  const phone=[item.tel1,item.tel2].find(Boolean);if(phone){const wa=document.createElement("a");wa.className="action-btn wa";wa.href=waUrl(phone);wa.target="_blank";wa.rel="noopener";wa.textContent="WhatsApp";wrap.appendChild(wa)}const share=document.createElement("button");share.type="button";share.className="action-btn";share.textContent="Compartir";share.addEventListener("click",()=>shareBusiness(item));wrap.appendChild(share);
  showModal("detailModal");mountAdsterra($("detailAd"),false)
