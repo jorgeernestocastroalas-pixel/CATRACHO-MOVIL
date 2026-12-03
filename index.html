@@ -383,7 +383,8 @@ function normalizarNegocioNuevo(row,destacado){
   direccion:get("direccion (opcional)","direccion"),
   horario:get("horario de atencion","horarios de atencion","horario","horarios"),
   banner:get("banner","banner url","imagen banner","url banner"),
-  google_maps:get("google maps url"),
+  sitio_web:get("sitio web","sitio web enlace","sitio web enlace opcional","website","pagina web","página web","url sitio web"),
+  google_maps:get("google maps url","google maps enlace","google maps"),
   activo:"SÍ",
   destacado:destacado?"SÍ":"NO",
   __nuevaPlantilla:true
@@ -551,10 +552,15 @@ function renderResults(){
   const card=document.createElement("article");
   if(!featured){
    card.className="biz free-list-card";
+   const head=document.createElement("div");head.className="biz-head";
+   const logoBox=document.createElement("div");logoBox.className="biz-logo";
+   const logoUrl=String(item.logotipo||item.logo||item.logo_url||item.url_logo||item.imagen_logo||"").trim();
+   if(logoUrl){const logo=document.createElement("img");logo.src=logoUrl;logo.alt="Logotipo de "+(item.negocio||"negocio");logo.loading="lazy";logo.onerror=()=>{logo.remove();const fallback=document.createElement("span");fallback.className="biz-logo-fallback";fallback.textContent="CM";logoBox.appendChild(fallback)};logoBox.appendChild(logo)}
+   else{const fallback=document.createElement("span");fallback.className="biz-logo-fallback";fallback.textContent="CM";logoBox.appendChild(fallback)}
    const info=document.createElement("div");info.className="free-list-info";
    const title=document.createElement("h3");title.textContent=item.negocio||"Negocio";info.appendChild(title);
    const meta=document.createElement("p");meta.className="biz-meta";meta.textContent=[item.categoria,selectedLocality].filter(Boolean).join(" · ");info.appendChild(meta);
-   card.appendChild(info);
+   head.appendChild(logoBox);head.appendChild(info);card.appendChild(head);
    const more=document.createElement("button");more.type="button";more.className="action-btn detail";more.textContent="Ver ficha";more.addEventListener("click",()=>openDetail(item));card.appendChild(more);
    $("businessList").appendChild(card);return;
   }
@@ -595,9 +601,9 @@ async function shareBusiness(item){
 }
 function openDetail(item){
  gtag("event","view_business_detail",{business_name:item.negocio||"Negocio",locality:selectedLocality,category:item.categoria||""});
- $("detailName").textContent=item.negocio||"Ficha comercial";$("detailDescription").textContent=item.detalle||"";$("detailAddress").textContent=item.direccion?"📍 "+item.direccion:"";const extra=[];if(item.horario)extra.push("Horario: "+item.horario);if(item.google_maps)extra.push("Ubicación en Google Maps: "+item.google_maps);if(item.__domicilioExtra)extra.push(item.__domicilioExtra);$("detailExtra").textContent=extra.join("\n");$("detailSponsor").classList.add("hidden");const bannerUrl=String(item.banner||item.banner_url||item.imagen_banner||"").trim();const bannerWrap=$("detailBannerWrap");const bannerImage=$("detailBanner");bannerImage.onload=()=>bannerWrap.classList.remove("hidden");bannerImage.onerror=()=>bannerWrap.classList.add("hidden");if(bannerUrl){bannerImage.src=bannerUrl}else{bannerImage.removeAttribute("src");bannerWrap.classList.add("hidden")}const logoUrl=String(item.logotipo||item.logo||item.logo_url||item.url_logo||item.imagen_logo||"").trim();$("detailLogo").src=logoUrl;$("detailLogoWrap").classList.toggle("hidden",!logoUrl);
+ $("detailName").textContent=item.negocio||"Ficha comercial";$("detailDescription").textContent=item.detalle||"";$("detailAddress").textContent=item.direccion?"📍 "+item.direccion:"";const extra=[];if(item.horario)extra.push("Horario: "+item.horario);if(item.google_maps)extra.push("Ubicación en Google Maps: "+item.google_maps);if(item.__domicilioExtra)extra.push(item.__domicilioExtra);$("detailExtra").textContent=extra.join("\n");$("detailSponsor").classList.add("hidden");const bannerUrl=String(item.banner||item.banner_url||item.imagen_banner||"").trim();const bannerWrap=$("detailBannerWrap");const bannerImage=$("detailBanner");bannerImage.onload=()=>bannerWrap.classList.remove("hidden");bannerImage.onerror=()=>bannerWrap.classList.add("hidden");if(bannerUrl){bannerImage.src=bannerUrl}else{bannerImage.removeAttribute("src");bannerWrap.classList.add("hidden")}const logoUrl=String(item.logotipo||item.logo||item.logo_url||item.url_logo||item.imagen_logo||"").trim();const detailLogo=$("detailLogo");detailLogo.onload=()=> $("detailLogoWrap").classList.remove("hidden");detailLogo.onerror=()=> $("detailLogoWrap").classList.add("hidden");if(logoUrl){detailLogo.src=logoUrl}else{detailLogo.removeAttribute("src");$("detailLogoWrap").classList.add("hidden")}
  const wrap=$("detailActions");wrap.innerHTML="";
- const phone=[item.tel1,item.tel2].find(Boolean);if(phone){const wa=document.createElement("a");wa.className="action-btn wa";wa.href=waUrl(phone);wa.target="_blank";wa.rel="noopener";wa.textContent="WhatsApp";wrap.appendChild(wa)}const share=document.createElement("button");share.type="button";share.className="action-btn";share.textContent="Compartir";share.addEventListener("click",()=>shareBusiness(item));wrap.appendChild(share);
+ const phone=[item.tel1,item.tel2].find(Boolean);if(phone){const wa=document.createElement("a");wa.className="action-btn wa";wa.href=waUrl(phone);wa.target="_blank";wa.rel="noopener";wa.textContent="WhatsApp";wrap.appendChild(wa)}const website=String(item.sitio_web||item.website||item.pagina_web||"").trim();if(website){const site=document.createElement("a");site.className="action-btn";site.href=/^https?:\\/\\//i.test(website)?website:"https://"+website;site.target="_blank";site.rel="noopener noreferrer";site.textContent="Sitio web";wrap.appendChild(site)}const share=document.createElement("button");share.type="button";share.className="action-btn";share.textContent="Compartir";share.addEventListener("click",()=>shareBusiness(item));wrap.appendChild(share);
  showModal("detailModal");mountAdsterra($("detailAd"),false)
 }
 function bannerMatches(banner,position){return validNow(banner)&&norm(banner.posicion)===norm(position)&&inLocality(banner,selectedLocality)}
