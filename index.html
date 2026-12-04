@@ -333,7 +333,9 @@ footer a{min-height:72px;border-radius:40px;font-size:clamp(18px,2.2vw,26px);box
     <label>WhatsApp del negocio *<input name="whatsapp" required type="tel" inputmode="tel" maxlength="25" placeholder="Ej. 9999-9999"></label>
     <label>Categoría *<input name="categoria" required maxlength="70" placeholder="Ej. Restaurante, ropa, belleza"></label>
     <label>Descripción breve del negocio *<textarea name="descripcion breve" required maxlength="100" rows="3" placeholder="Contanos brevemente qué ofrece tu negocio (máximo 100 caracteres)."></textarea><small><span id="descriptionCount">0</span>/100 caracteres</small></label>
-    <label>Enlace del logotipo (opcional)<input name="logotipo url" type="url" maxlength="500" placeholder="https://..."><small>Si no tenés un enlace directo al logotipo, dejá este campo vacío.</small></label>
+    <label>Logotipo del negocio (opcional)<input id="registerLogoFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><small>Elegí una imagen JPG, PNG, WEBP o GIF desde tu teléfono. Máximo 5 MB.</small></label>
+    <input type="hidden" name="logotipo url" id="registerLogoUrl" value="">
+    <p class="status" id="registerLogoStatus" aria-live="polite"></p>
     <input type="hidden" name="tipo de ficha" value="GRATUITA">
     <input type="hidden" name="activo" value="NO">
     <button class="primary" type="submit" id="registerSubmit">Enviar registro gratuito</button>
@@ -416,6 +418,7 @@ footer a{min-height:72px;border-radius:40px;font-size:clamp(18px,2.2vw,26px);box
 </div>
 <script>
 const NEGOCIOS_API="https://script.google.com/macros/s/AKfycbwv3dNNHCJMahdOsr1vVRaLpEQDxAwcDHSG_oJ74HMxBKeVkVFn657Y8TDVLWIa8gCi0A/exec";
+const IMAGE_UPLOAD_API="https://script.google.com/macros/s/AKfycbyxkZZfXJNtWYY1w_bq-UqdbVP9M4xnJ0yninqMlqZzpFmqmL5VclLu8anh4pXyDO1-/exec";
 const CFG={
   adminWhatsApp:"50488362713",
   adminMessage:"Hola, quiero anunciar mi negocio en Catracho Móvil.",
@@ -577,6 +580,9 @@ function setupBusinessRegistration(){
  const select=$("registerDepartment");
  DEPARTMENTS.forEach(([name])=>{const option=document.createElement("option");option.value=name;option.textContent=name;select.appendChild(option)});
  const description=$('businessRegisterForm').elements['descripcion breve'];
+ const logoFile=$("registerLogoFile");
+ const logoUrl=$("registerLogoUrl");
+ logoFile.addEventListener("change",()=>{logoUrl.value="";$("registerLogoStatus").textContent=logoFile.files&&logoFile.files[0]?"Imagen seleccionada: "+logoFile.files[0].name:"";});
  description.addEventListener("input",()=>{$("descriptionCount").textContent=String(description.value.length)});
  $("registerBack").addEventListener("click",()=>{$("registerPanel").classList.add("hidden");window.scrollTo({top:0,behavior:"smooth"})});
  $("businessRegisterForm").addEventListener("submit",async event=>{
@@ -586,6 +592,25 @@ function setupBusinessRegistration(){
   const button=$("registerSubmit"),status=$("registerStatus");
   button.disabled=true;button.textContent="Enviando…";
   status.textContent="Enviando tu solicitud para revisión…";
+  try{
+   const selectedFile=logoFile.files&&logoFile.files[0];
+   if(selectedFile){
+    if(selectedFile.size>5*1024*1024)throw new Error("El logotipo supera el límite de 5 MB.");
+    if(!["image/jpeg","image/png","image/webp","image/gif"].includes(selectedFile.type))throw new Error("Formato no permitido. Elegí JPG, PNG, WEBP o GIF.");
+    $("registerLogoStatus").textContent="Subiendo logotipo a Drive…";
+    const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]||"");reader.onerror=()=>reject(new Error("No se pudo leer la imagen seleccionada."));reader.readAsDataURL(selectedFile)});
+    const uploadResponse=await fetch(IMAGE_UPLOAD_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({fileName:selectedFile.name,mimeType:selectedFile.type,base64})});
+    const uploadText=await uploadResponse.text();
+    let uploadResult=null;try{uploadResult=JSON.parse(uploadText)}catch(_){}
+    if(!uploadResponse.ok||!uploadResult||uploadResult.success!==true||!uploadResult.imageUrl)throw new Error(uploadResult&&uploadResult.error?uploadResult.error:"No se pudo confirmar la subida del logotipo.");
+    logoUrl.value=uploadResult.imageUrl;
+    $("registerLogoStatus").textContent="Logotipo guardado en Drive correctamente.";
+   }
+  }catch(uploadError){
+   status.textContent="No se pudo subir el logotipo: "+uploadError.message+" No se envió el registro. Revisá la imagen e intentá nuevamente.";
+   console.error("Carga de logotipo:",uploadError);
+   button.disabled=false;button.textContent="Enviar registro gratuito";return;
+  }
   const payload=new URLSearchParams();
   for(const [key,value] of new FormData(form).entries())payload.append(key,String(value).trim());
   payload.set("nombre",payload.get("nombre del negocio"));
@@ -599,7 +624,7 @@ function setupBusinessRegistration(){
    let result=null;
    try{result=JSON.parse(body)}catch(_){}
    if(!response.ok||!result||result.success!==true)throw new Error(result&&result.error?result.error:"El servidor no confirmó que el registro se guardó. No vuelvas a enviarlo todavía; contactanos para verificarlo.");
-   form.reset();$("descriptionCount").textContent="0";
+   form.reset();$("descriptionCount").textContent="0";$("registerLogoStatus").textContent="";logoUrl.value="";
    status.textContent="¡Solicitud recibida! Tu negocio quedó pendiente de revisión. Te contactaremos cuando sea aprobado.";
    gtag("event","business_registration_submitted",{department:payload.get("departamento"),category:payload.get("categoria")});
   }catch(error){
