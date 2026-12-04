@@ -614,11 +614,8 @@ function setupBusinessRegistration(){
     const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]||"");reader.onerror=()=>reject(new Error("No se pudo leer la imagen seleccionada."));reader.readAsDataURL(uploadFile)});
     const requestId="cm_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,12);
     const postBody=JSON.stringify({requestId,fileName:uploadFile.name,mimeType:uploadFile.type,base64});
-    try{
-     await fetch(IMAGE_UPLOAD_API,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:postBody});
-    }catch(networkError){
-     throw new Error("No se pudo enviar la imagen. Revisá tu conexión e intentá nuevamente.");
-    }
+    // El envío POST se realiza una sola vez dentro del proceso de espera,
+    // mientras JSONP consulta el resultado de esa misma solicitud.
     const uploadResult=await new Promise((resolve,reject)=>{
      let finished=false;
      const callbackName="cmImageCallback_"+Date.now()+"_"+Math.random().toString(36).slice(2,8).replace(/[^a-z0-9]/gi,"");
