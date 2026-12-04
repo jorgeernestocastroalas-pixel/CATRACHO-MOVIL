@@ -309,7 +309,7 @@ footer a{min-height:72px;border-radius:40px;font-size:clamp(18px,2.2vw,26px);box
   </div>
 </section>
 <footer class="home-footer">
-  <a class="footer-ad" id="advertiseLink" href="#"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 27v12h10l25 13V14L18 27H8Z" fill="#a9e8ff"/><path d="M18 39 23 56h11l-7-13" fill="#ffd447"/><path d="M48 23c6 5 6 15 0 20M53 15c11 9 11 27 0 36" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/></svg><span>Publicidad</span></a>
+  <a class="footer-ad" id="advertiseLink" href="#"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 27v12h10l25 13V14L18 27H8Z" fill="#a9e8ff"/><path d="M18 39 23 56h11l-7-13" fill="#ffd447"/><path d="M48 23c6 5 6 15 0 20M53 15c11 9 11 27 0 36" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/></svg><span>Soporte</span></a>
   <a class="footer-help" href="https://guia.puntoventa.shop/2026/11/campana-solidaria-local-con-un-clic.html" target="_blank" rel="noopener"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 52S8 38 8 22c0-8 6-13 14-13 5 0 9 3 10 8 2-5 6-8 12-8 8 0 13 6 13 14 0 15-25 29-25 29Z" fill="#87500b"/><path d="M5 43c8-6 17-5 25-1l9 5c4 2 8 1 11-2l7-7c3-3 7 1 4 5L49 56c-4 4-10 5-15 3L18 53 7 55" fill="#a96b16"/><path d="M5 43c8-6 17-5 25-1l9 5c4 2 8 1 11-2l7-7c3-3 7 1 4 5L49 56c-4 4-10 5-15 3L18 53 7 55" fill="none" stroke="#87500b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Ayuda humanitaria</span></a>
 </footer>
 </main>
@@ -735,8 +735,8 @@ async function init(){
  $("clearCategory").addEventListener("click",()=>{selectedCategory="";renderCategories();$("results").classList.add("hidden")});
  $("detailClose").addEventListener("click",()=>hideModal("detailModal"));
  $("detailModal").addEventListener("click",e=>{if(e.target.id==="detailModal")hideModal("detailModal")});
- $("advertiseLink").href=waUrl(CFG.adminWhatsApp,CFG.adminMessage);
- $("advertiseLink").textContent="Publicidad";
+ $("advertiseLink").href=CFG.supportUrl;
+ $("advertiseLink").textContent="Soporte";
   try{
    businesses=await fetchNegociosNuevos();
    campaigns=[];
