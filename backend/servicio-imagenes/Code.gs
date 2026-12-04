@@ -38,8 +38,13 @@ function setupImageService() {
 function doPost(e) {
   let requestId = '';
   try {
-    if (!e || !e.postData || !e.postData.contents) throw new Error('No se recibió ningún archivo.');
-    const payload = JSON.parse(e.postData.contents);
+    if (!e) throw new Error('No se recibió ningún archivo.');
+    // Acepta formulario HTML (e.parameter) y JSON (compatibilidad anterior).
+    let payload = e.parameter || {};
+    if ((!payload.requestId || !payload.base64) && e.postData && e.postData.contents) {
+      payload = JSON.parse(e.postData.contents);
+    }
+    if (!payload.requestId || !payload.base64) throw new Error('La solicitud llegó incompleta.');
     requestId = String(payload.requestId || '');
     if (!/^[a-zA-Z0-9_-]{12,80}$/.test(requestId)) throw new Error('Identificador de carga inválido.');
 
