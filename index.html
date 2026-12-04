@@ -198,6 +198,16 @@ input[type=search]{width:100%;padding:13px;border:1px solid var(--line);border-r
 .locality-modal-content .biz:not(.featured){padding:10px 12px}
 body.locality-modal-open{overflow:hidden}
 
+/* Empleos y registro dentro de la ventana modal común */
+#localityModalContent>#jobsPanel,#localityModalContent>#registerPanel{display:block!important;max-width:100%;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent}
+#localityModalContent>#jobsPanel>.modal-inner-heading,#localityModalContent>#registerPanel>.modal-inner-heading{display:none!important}
+#localityModalContent #jobsBack,#localityModalContent #registerBack{display:none!important}
+#localityModalContent>.panel{min-height:0}
+#localityModalContent .jobs-intro{padding:12px 8px 24px}
+#localityModalContent .register-form{max-width:900px;margin:0 auto}
+#localityModalContent .notice{margin-top:0}
+#localityModalContent .register-form>button[type=submit]{width:100%;max-width:560px;display:block;margin:16px auto}
+
 /* Destacados: navegación modal, tarjetas compactas y botón principal */
 .featured-modal-content{padding:18px clamp(14px,3vw,36px) 28px}
 .featured-modal-list{grid-template-columns:1fr;gap:12px;max-width:1050px;margin:0 auto}
@@ -553,11 +563,15 @@ function renderDomicilios(place){
  content.appendChild(grid);content.scrollTop=0;
 }
 function openRegister(){
- closeLocalityModal();
- ["domiciliosPanel","jobsPanel","directory"].forEach(id=>$(id).classList.add("hidden"));
- $("registerPanel").classList.remove("hidden");
- $("registerPanel").scrollIntoView({behavior:"smooth",block:"start"});
- gtag("event","open_business_registration");
+ ["domiciliosPanel","jobsPanel","directory","featuredPanel"].forEach(id=>$(id).classList.add("hidden"));
+ const modal=$("localityModal"),content=$("localityModalContent");
+ content.classList.remove("featured-modal-content");content.innerHTML="";
+ $("localityModalTitle").textContent="Registrá tu negocio";$("localityModalSubtitle").textContent="Completá los datos para incorporarlo a Catracho Móvil.";$("localityBack").classList.remove("hidden");
+ $("localityModal").querySelector(".locality-modal-ad").classList.add("hidden");
+ const panel=$("registerPanel");panel.classList.remove("hidden");panel.querySelector(".row").classList.add("modal-inner-heading");panel.querySelector("#registerBack").classList.add("hidden");
+ content.appendChild(panel);content.scrollTop=0;
+ modal.classList.add("open");modal.setAttribute("aria-hidden","false");document.body.classList.add("locality-modal-open");
+ localityModalStage="register";gtag("event","open_business_registration");
 }
 function setupBusinessRegistration(){
  const select=$("registerDepartment");
@@ -617,7 +631,17 @@ function showFeatured(){
  });
  $("localityModalContent").appendChild(list);gtag("event","open_featured_section");
 }
-function showJobs(){ closeLocalityModal();$("domiciliosAd").classList.add("hidden");$("localitiesAd").classList.add("hidden");$("categoriesAd").classList.add("hidden");$("directory").classList.add("hidden");$("jobsPanel").classList.remove("hidden");$("jobsPanel").scrollIntoView({behavior:"smooth",block:"start"});gtag("event","open_jobs_section");}
+function showJobs(){
+ ["domiciliosPanel","directory","featuredPanel","registerPanel"].forEach(id=>$(id).classList.add("hidden"));
+ $("domiciliosAd").classList.add("hidden");$("categoriesAd").classList.add("hidden");
+ const content=$("localityModalContent");content.classList.remove("featured-modal-content");content.innerHTML="";
+ $("localityModalTitle").textContent="Empleos";$("localityModalSubtitle").textContent="Oportunidades laborales para todo el país.";$("localityBack").classList.remove("hidden");
+ $("localityModal").querySelector(".locality-modal-ad").classList.add("hidden");
+ const panel=$("jobsPanel");panel.classList.remove("hidden");panel.querySelector(".row").classList.add("modal-inner-heading");panel.querySelector("#jobsBack").classList.add("hidden");
+ content.appendChild(panel);content.scrollTop=0;
+ $("localityModal").classList.add("open");$("localityModal").setAttribute("aria-hidden","false");document.body.classList.add("locality-modal-open");
+ localityModalStage="jobs";gtag("event","open_jobs_section");
+}
 function openLocalityModal(){
  localityModalStage="departments";
  $("jobsPanel").classList.add("hidden");$("domiciliosAd").classList.add("hidden");$("domiciliosPanel").classList.add("hidden");$("categoriesAd").classList.add("hidden");$("directory").classList.add("hidden");$("results").classList.add("hidden");
@@ -795,7 +819,7 @@ function initWelcome(){
  $("welcomeGps").addEventListener("click",()=>{hideModal("welcomeModal");findLocalityByGPS()})
 }
 async function init(){
- $("manualBtn").addEventListener("click",showLocalities);$("gpsBtn").addEventListener("click",findLocalityByGPS);$("changeLocality").addEventListener("click",showLocalities);$("localityClose").addEventListener("click",closeLocalityModal);$("localityBack").addEventListener("click",()=>{if(localityModalStage==="domicilio-list"){showDomicilios();}else if(localityModalStage==="businesses"){showModalCategories(selectedLocality)}else if(localityModalStage==="domicilio-localities"){closeLocalityModal()}else if(selectedLocality){selectedLocality="";localityModalStage="municipalities";showMunicipalities(selectedDepartment)}else{localityModalStage="departments";selectedDepartment="";$("localityModalTitle").textContent="Departamentos de Honduras";$("localityModalSubtitle").textContent="Seleccioná el departamento que querés consultar.";$("localityBack").classList.add("hidden");$("localityModalContent").innerHTML="";const grid=document.createElement("div");grid.className="locality-grid";DEPARTMENTS.forEach(([department])=>{const b=document.createElement("button");b.className="locality-btn department-btn";b.textContent=department;b.addEventListener("click",()=>showMunicipalities(department));grid.appendChild(b)});$("localityModalContent").appendChild(grid);$("localityModalContent").scrollTop=0}});
+ $("manualBtn").addEventListener("click",showLocalities);$("gpsBtn").addEventListener("click",findLocalityByGPS);$("changeLocality").addEventListener("click",showLocalities);$("localityClose").addEventListener("click",closeLocalityModal);$("localityBack").addEventListener("click",()=>{if(localityModalStage==="jobs"||localityModalStage==="register"){closeLocalityModal()}else if(localityModalStage==="domicilio-list"){showDomicilios();}else if(localityModalStage==="businesses"){showModalCategories(selectedLocality)}else if(localityModalStage==="domicilio-localities"){closeLocalityModal()}else if(selectedLocality){selectedLocality="";localityModalStage="municipalities";showMunicipalities(selectedDepartment)}else{localityModalStage="departments";selectedDepartment="";$("localityModalTitle").textContent="Departamentos de Honduras";$("localityModalSubtitle").textContent="Seleccioná el departamento que querés consultar.";$("localityBack").classList.add("hidden");$("localityModalContent").innerHTML="";const grid=document.createElement("div");grid.className="locality-grid";DEPARTMENTS.forEach(([department])=>{const b=document.createElement("button");b.className="locality-btn department-btn";b.textContent=department;b.addEventListener("click",()=>showMunicipalities(department));grid.appendChild(b)});$("localityModalContent").appendChild(grid);$("localityModalContent").scrollTop=0}});
   $("jobsBtn").addEventListener("click",showJobs);
   $("registerBtn").addEventListener("click",openRegister);
   $("featuredBtn").addEventListener("click",showFeatured);
