@@ -466,6 +466,8 @@ function setupBusinessRegistration(){
   status.textContent="Enviando tu solicitud para revisión…";
   const payload=new URLSearchParams();
   for(const [key,value] of new FormData(form).entries())payload.append(key,String(value).trim());
+  payload.set("nombre",payload.get("nombre del negocio"));
+  payload.set("descripcion",payload.get("descripcion breve"));
   payload.set("localidad",payload.get("municipio"));
   payload.set("estado","PENDIENTE");
   payload.set("origen","AUTORREGISTRO");
