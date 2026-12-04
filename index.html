@@ -612,18 +612,26 @@ function setupBusinessRegistration(){
     }
     $("registerLogoStatus").textContent="Subiendo logotipo…";
     const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]||"");reader.onerror=()=>reject(new Error("No se pudo leer la imagen seleccionada."));reader.readAsDataURL(uploadFile)});
-    const controller=new AbortController();
-    const uploadTimer=setTimeout(()=>controller.abort(),25000);
-    let uploadResponse,uploadText;
+    const requestId="cm_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,12);
+    const postBody=JSON.stringify({requestId,fileName:uploadFile.name,mimeType:uploadFile.type,base64});
     try{
-     uploadResponse=await fetch(IMAGE_UPLOAD_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({fileName:uploadFile.name,mimeType:uploadFile.type,base64}),signal:controller.signal});
-     uploadText=await uploadResponse.text();
+     await fetch(IMAGE_UPLOAD_API,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:postBody});
     }catch(networkError){
-     if(networkError&&networkError.name==="AbortError")throw new Error("La carga tardó más de 25 segundos. Probá con una imagen más pequeña o intentá nuevamente.");
-     throw new Error("No se pudo conectar con el servicio de imágenes. Revisá tu conexión e intentá nuevamente.");
-    }finally{clearTimeout(uploadTimer)}
-    let uploadResult=null;try{uploadResult=JSON.parse(uploadText)}catch(_){}
-    if(!uploadResponse.ok||!uploadResult||uploadResult.success!==true||!uploadResult.imageUrl)throw new Error(uploadResult&&uploadResult.error?uploadResult.error:"El servicio no confirmó la carga. Intentá nuevamente.");
+     throw new Error("No se pudo enviar la imagen. Revisá tu conexión e intentá nuevamente.");
+    }
+    const uploadResult=await new Promise((resolve,reject)=>{
+     let finished=false;
+     const callbackName="cmImageCallback_"+Date.now()+"_"+Math.random().toString(36).slice(2,8).replace(/[^a-z0-9]/gi,"");
+     const script=document.createElement("script");
+     const started=Date.now();
+     const finish=(error,result)=>{if(finished)return;finished=true;clearInterval(timer);clearTimeout(deadline);script.remove();try{delete window[callbackName]}catch(_){};error?reject(error):resolve(result)};
+     window[callbackName]=(result)=>{if(result&&result.status==="pending")return;if(result&&result.status==="processing")return;finish(null,result)};
+     const poll=()=>{if(finished)return;script.src=IMAGE_UPLOAD_API+"?id="+encodeURIComponent(requestId)+"&callback="+encodeURIComponent(callbackName)+"&t="+Date.now();script.onerror=()=>{script.remove();if(Date.now()-started>85000)finish(new Error("No se pudo confirmar la carga. Intentá nuevamente."))};document.head.appendChild(script)};
+     const timer=setInterval(poll,1800);
+     const deadline=setTimeout(()=>finish(new Error("La carga tardó demasiado. Probá con una imagen más pequeña o intentá nuevamente.")),90000);
+     poll();
+    });
+    if(!uploadResult||uploadResult.success!==true||!uploadResult.imageUrl)throw new Error(uploadResult&&uploadResult.error?uploadResult.error:"No se pudo guardar la imagen. Intentá nuevamente.");
     logoUrl.value=uploadResult.imageUrl;
     $("registerLogoStatus").textContent="Imagen cargada correctamente.";
    }
