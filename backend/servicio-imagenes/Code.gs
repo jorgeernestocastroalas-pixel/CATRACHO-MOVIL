@@ -1,26 +1,26 @@
 /**
  * CATRACHO MÓVIL — SERVICIO INDEPENDIENTE DE IMÁGENES
- *
- * Proyecto separado del Apps Script que registra negocios.
- * Guarda logos en la carpeta de Drive configurada.
- *
- * DESPLIEGUE:
- * 1. Crear un proyecto Apps Script nuevo y pegar este archivo completo.
- * 2. Ejecutar setupImageService() una vez y autorizar Google Drive.
- * 3. Implementar como Aplicación web, ejecutar como Yo y permitir acceso
- *    a Cualquier persona.
- * 4. Copiar la URL /exec para conectarla al formulario de GitHub.
- *
- * Acepta JPG, PNG, WEBP y GIF de hasta 5 MB.
+ * Guarda logos públicos en la carpeta de Drive configurada.
+ * POST sin lectura de respuesta (no-cors) + consulta JSONP para evitar CORS.
  */
-
 const IMAGE_SERVICE_CONFIG = {
   FOLDER_ID: '1Az6o62XjbNQH1zMcMws5L7zVst1k_L_TB',
   MAX_BYTES: 5 * 1024 * 1024,
   ALLOWED_MIME_TYPES: ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
 };
 
-function doGet() {
+function doGet(e) {
+  const p = e && e.parameter ? e.parameter : {};
+  const callback = String(p.callback || '');
+  const requestId = String(p.id || '');
+
+  if (callback && /^[A-Za-z_$][0-9A-Za-z_$]*$/.test(callback) && /^[a-zA-Z0-9_-]{12,80}$/.test(requestId)) {
+    const raw = PropertiesService.getScriptProperties().getProperty('IMG_' + requestId);
+    const data = raw ? JSON.parse(raw) : { success: false, status: 'pending' };
+    return ContentService.createTextOutput(callback + '(' + JSON.stringify(data) + ');')
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+
   return jsonOutput_({
     success: true,
     service: 'Catracho Móvil — Servicio de imágenes',
@@ -30,30 +30,21 @@ function doGet() {
 
 function setupImageService() {
   const folder = DriveApp.getFolderById(IMAGE_SERVICE_CONFIG.FOLDER_ID);
-  const result = {
-    success: true,
-    folderName: folder.getName(),
-    folderId: folder.getId()
-  };
+  const result = { success: true, folderName: folder.getName(), folderId: folder.getId() };
   Logger.log(JSON.stringify(result));
   return result;
 }
 
-/**
- * POST JSON:
- * {
- *   "fileName": "logo-negocio.jpg",
- *   "mimeType": "image/jpeg",
- *   "base64": "CONTENIDO_BASE64"
- * }
- */
 function doPost(e) {
+  let requestId = '';
   try {
-    if (!e || !e.postData || !e.postData.contents) {
-      throw new Error('No se recibió ningún archivo.');
-    }
-
+    if (!e || !e.postData || !e.postData.contents) throw new Error('No se recibió ningún archivo.');
     const payload = JSON.parse(e.postData.contents);
+    requestId = String(payload.requestId || '');
+    if (!/^[a-zA-Z0-9_-]{12,80}$/.test(requestId)) throw new Error('Identificador de carga inválido.');
+
+    saveUploadStatus_(requestId, { success: false, status: 'processing' });
+
     const fileName = sanitizeFileName_(payload.fileName || 'logo');
     const mimeType = String(payload.mimeType || '').toLowerCase();
     const base64 = String(payload.base64 || '').replace(/^data:[^;]+;base64,/, '');
@@ -65,48 +56,46 @@ function doPost(e) {
 
     const bytes = Utilities.base64Decode(base64);
     if (!bytes.length) throw new Error('No se pudo leer la imagen.');
-    if (bytes.length > IMAGE_SERVICE_CONFIG.MAX_BYTES) {
-      throw new Error('La imagen supera el límite de 5 MB.');
-    }
+    if (bytes.length > IMAGE_SERVICE_CONFIG.MAX_BYTES) throw new Error('La imagen supera el límite de 5 MB.');
 
     const folder = DriveApp.getFolderById(IMAGE_SERVICE_CONFIG.FOLDER_ID);
     const blob = Utilities.newBlob(bytes, mimeType, fileName);
     const file = folder.createFile(blob);
-
-    // El logo debe poder visualizarse desde Catracho Móvil.
     file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
 
-    const fileId = file.getId();
-    const imageUrl = 'https://drive.google.com/uc?export=view&id=' +
-      encodeURIComponent(fileId);
-
-    return jsonOutput_({
+    const imageUrl = 'https://drive.google.com/uc?export=view&id=' + encodeURIComponent(file.getId());
+    saveUploadStatus_(requestId, {
       success: true,
-      fileId: fileId,
+      status: 'complete',
       fileName: file.getName(),
       imageUrl: imageUrl
     });
   } catch (error) {
-    return jsonOutput_({
-      success: false,
-      error: error && error.message ? error.message : String(error)
-    });
+    if (requestId) {
+      saveUploadStatus_(requestId, {
+        success: false,
+        status: 'error',
+        error: error && error.message ? error.message : String(error)
+      });
+    }
   }
+  return ContentService.createTextOutput('OK').setMimeType(ContentService.MimeType.TEXT);
+}
+
+function saveUploadStatus_(requestId, data) {
+  PropertiesService.getScriptProperties().setProperty('IMG_' + requestId, JSON.stringify(data));
 }
 
 function sanitizeFileName_(name) {
   let clean = String(name || 'logo')
     .replace(/[\\/:*?"<>|#%{}^~]/g, '-')
-    .replace(/\s+/g, '-')
+    .replace(/\\s+/g, '-')
     .replace(/-+/g, '-')
     .slice(0, 100);
-
-  if (!clean) clean = 'logo';
-  return clean;
+  return clean || 'logo';
 }
 
 function jsonOutput_(data) {
-  return ContentService
-    .createTextOutput(JSON.stringify(data))
+  return ContentService.createTextOutput(JSON.stringify(data))
     .setMimeType(ContentService.MimeType.JSON);
 }
