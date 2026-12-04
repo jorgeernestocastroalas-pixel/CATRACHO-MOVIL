@@ -68,6 +68,22 @@ h2{font-size:clamp(19px,4vw,25px);color:var(--navy)}
   text-align:center;display:flex;align-items:center;justify-content:center;
 }
 .category-btn.active{background:var(--blue2);color:#fff;border-color:var(--blue2)}
+
+/* Categorías: paleta suave basada en el degradado de Catracho Móvil */
+.category-btn.category-tone-0,.locality-modal-content .category-btn.category-tone-0{background:#dff7f4;color:#07566a;border:1.5px solid #8bd8d0;box-shadow:0 3px 10px rgba(18,132,139,.10)}
+.category-btn.category-tone-1,.locality-modal-content .category-btn.category-tone-1{background:#e2f1fc;color:#104d78;border:1.5px solid #9bc9e8;box-shadow:0 3px 10px rgba(26,111,170,.10)}
+.category-btn.category-tone-2,.locality-modal-content .category-btn.category-tone-2{background:#fff5d7;color:#70520a;border:1.5px solid #f0d47a;box-shadow:0 3px 10px rgba(173,132,23,.10)}
+.category-btn.active{filter:saturate(1.08);outline:3px solid #ffffff;box-shadow:0 0 0 5px #0878bd35}
+.jobs-intro{text-align:center;padding:12px 8px 20px}
+.jobs-person{width:96px;height:96px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#dff7f4,#e2f1fc 55%,#fff5d7);border:3px solid #fff;box-shadow:0 5px 16px #07365318}
+.jobs-person svg{width:66px;height:66px}
+.jobs-title{margin:0 0 8px;font-size:clamp(24px,5vw,34px);color:var(--navy);font-weight:900}
+.jobs-subtitle{margin:0;color:#527083;font-size:16px}
+.tecoloco-jobs-link{display:flex;align-items:center;justify-content:flex-start;gap:16px;width:min(100%,560px);min-height:78px;margin:10px auto 0;padding:12px 22px;border-radius:18px;background:#15934f;color:#fff;text-decoration:none;font-size:20px;font-weight:900;box-shadow:0 6px 16px #08743c30;border:2px solid #d5f4df}
+.tecoloco-wordmark{flex:0 0 auto;display:flex;align-items:center;justify-content:center;min-width:112px;min-height:48px;padding:5px 10px;border-radius:11px;background:#fff;color:#111;font-size:20px;font-weight:950;letter-spacing:-1.2px;text-transform:lowercase;box-shadow:inset 0 0 0 1px #e6e6e6}
+.tecoloco-jobs-label{flex:1;text-align:center;letter-spacing:.04em}
+@media(max-width:480px){.tecoloco-jobs-link{min-height:70px;padding:10px 12px;gap:10px;font-size:18px}.tecoloco-wordmark{min-width:96px;font-size:18px}}
+
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .row>*{flex:1}
 .hidden{display:none!important}
@@ -286,13 +302,18 @@ footer a{min-height:72px;border-radius:40px;font-size:clamp(18px,2.2vw,26px);box
 </section>
 <section class="panel hidden" id="jobsPanel">
   <div class="row">
-    <div><h2>Empleos</h2><p class="sub">Seleccioná el boletín de tu localidad.</p></div>
+    <div><h2>Empleos</h2><p class="sub">Oportunidades laborales para todo el país.</p></div>
     <button class="secondary" id="jobsBack">Volver</button>
   </div>
-  <div class="locality-grid">
-    <a class="locality-btn" href="https://www.tecoloco.com.hn/" target="_blank" rel="noopener" style="grid-column:1/-1">Consultar empleos en Tecoloco Honduras</a>
+  <div class="jobs-intro">
+    <div class="jobs-person" aria-hidden="true"><svg viewBox="0 0 80 80"><circle cx="40" cy="25" r="14" fill="#0878bd"/><path d="M14 70c2-17 12-27 26-27s24 10 26 27" fill="#08b8c8"/><path d="M28 48 40 61 52 48" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 61v9" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></div>
+    <h2 class="jobs-title">EMPLEOS EN HONDURAS AQUÍ</h2>
+    <p class="jobs-subtitle">Encontrá oportunidades laborales en todo el país.</p>
+    <a class="tecoloco-jobs-link" href="https://www.tecoloco.com.hn/" target="_blank" rel="noopener">
+      <span class="tecoloco-wordmark" aria-label="Tecoloco">tecoloco</span>
+      <span class="tecoloco-jobs-label">EMPLEOS</span>
+    </a>
   </div>
-  <p class="sub" style="margin-top:12px">Explorá las oportunidades disponibles y consultá los requisitos directamente en Tecoloco.</p>
 </section>
 <div class="stage-ad hidden" id="categoriesAd" aria-label="Publicidad"></div>
 <section class="panel hidden" id="directory">
@@ -589,7 +610,7 @@ function showModalCategories(name){
  const cats=[...new Set(businesses.filter(b=>validNow(b)&&matchesDirectoryLocality(b,name)).map(b=>b.categoria).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es",{sensitivity:"base"}));
  if(!cats.length){const msg=document.createElement("p");msg.className="empty";msg.textContent="Todavía no hay categorías activas para esta localidad."; $("localityModalContent").appendChild(msg);return}
  const grid=document.createElement("div");grid.className="category-grid";
- cats.forEach(cat=>{const btn=document.createElement("button");btn.className="category-btn";btn.textContent=cat;btn.addEventListener("click",()=>showModalBusinesses(name,cat));grid.appendChild(btn)});
+ cats.forEach((cat,index)=>{const btn=document.createElement("button");btn.className="category-btn category-tone-"+(index%3);btn.textContent=cat;btn.addEventListener("click",()=>showModalBusinesses(name,cat));grid.appendChild(btn)});
  $("localityModalContent").appendChild(grid);$("localityModalContent").scrollTop=0;
 }
 function showModalBusinesses(name,category){
@@ -612,7 +633,7 @@ function renderCategories(){
  const cats=[...new Set(businesses.filter(b=>validNow(b)&&inLocality(b,selectedLocality)).map(b=>b.categoria).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es",{sensitivity:"base"}));
  $("categoryGrid").innerHTML="";
  if(!cats.length){$("categoryGrid").innerHTML='<div class="empty">Todavía no hay categorías activas para esta localidad.</div>';return}
- cats.forEach(cat=>{const btn=document.createElement("button");btn.className="category-btn"+(selectedCategory===cat?" active":"");btn.textContent=cat;btn.addEventListener("click",()=>{selectedCategory=selectedCategory===cat?"":cat;if(selectedCategory)gtag("event","select_category",{category:selectedCategory,locality:selectedLocality});renderCategories();renderResults();requestAnimationFrame(()=>$("results").scrollIntoView({behavior:"smooth",block:"start"}))});$("categoryGrid").appendChild(btn)})
+ cats.forEach((cat,index)=>{const btn=document.createElement("button");btn.className="category-btn category-tone-"+(index%3)+(selectedCategory===cat?" active":"");btn.textContent=cat;btn.addEventListener("click",()=>{selectedCategory=selectedCategory===cat?"":cat;if(selectedCategory)gtag("event","select_category",{category:selectedCategory,locality:selectedLocality});renderCategories();renderResults();requestAnimationFrame(()=>$("results").scrollIntoView({behavior:"smooth",block:"start"}))});$("categoryGrid").appendChild(btn)})
 }
 function renderResults(){
  $("categoriesAd").classList.add("hidden");
