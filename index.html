@@ -727,8 +727,8 @@ async function init(){
  $("clearCategory").addEventListener("click",()=>{selectedCategory="";renderCategories();$("results").classList.add("hidden")});
  $("detailClose").addEventListener("click",()=>hideModal("detailModal"));
  $("detailModal").addEventListener("click",e=>{if(e.target.id==="detailModal")hideModal("detailModal")});
- $("advertiseLink").href=waUrl(CFG.adminWhatsApp,"Hola, necesito ayuda o soporte con Catracho Móvil.");
- $("advertiseLink").textContent="Soporte";
+ $("advertiseLink").href=waUrl(CFG.adminWhatsApp,CFG.adminMessage);
+ $("advertiseLink").textContent="Publicidad";
   try{
    businesses=await fetchNegociosNuevos();
    campaigns=[];
