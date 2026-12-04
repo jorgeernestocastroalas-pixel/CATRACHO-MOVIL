@@ -175,6 +175,44 @@ body.locality-modal-open{overflow:hidden}
 .register-form button{min-height:52px}
 @media(max-width:600px){.register-grid{grid-template-columns:1fr}}
 
+ 
+/* Portada inspirada en la referencia visual */
+body{background:#eaf7fc}
+.app{width:min(100%,1180px);padding:0 24px 38px}
+.home-header{position:relative;overflow:hidden;display:flex;justify-content:center;align-items:center;min-height:230px;margin:0 -24px 0;padding:18px 28px 34px;border-radius:0 0 34px 34px;background:linear-gradient(118deg,#0787c8 0%,#04b9c9 48%,#ffd447 100%);box-shadow:0 8px 24px #07558b22}
+.home-header .logo{width:min(100%,760px);max-height:230px;object-fit:contain;filter:drop-shadow(0 4px 5px #003c6340)}
+.home-panel{position:relative;margin:-8px auto 24px!important;max-width:1080px;padding:30px 34px 32px!important;border:0!important;border-radius:28px!important;background:#fff!important;box-shadow:0 12px 30px #12324720!important}
+.home-panel h1{font-size:clamp(28px,4vw,42px);font-weight:850;color:#050d14;margin-bottom:10px}
+.home-panel .sub{font-size:clamp(17px,2.3vw,26px);line-height:1.35;color:#101820;margin-bottom:28px}
+.home-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:0}
+.home-tile{min-width:0;min-height:174px;padding:16px 10px;border:3px solid #cdebf7;border-radius:28px;background:#fff;color:#080d12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:clamp(16px,2vw,23px);font-weight:850;line-height:1.16;text-align:center;box-shadow:0 8px 18px #12324716;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
+.home-tile:hover{transform:translateY(-3px);box-shadow:0 12px 22px #12324724}
+.home-tile .tile-icon{width:68px;height:68px;display:flex;align-items:center;justify-content:center}
+.home-tile .tile-icon svg{display:block;width:100%;height:100%}
+.tile-register{border-color:#4ba7d0}.tile-manual{border-color:#56c6cb}.tile-jobs{border-color:#3687ad}.tile-domicilios{border-color:#b7dce7}
+.tile-featured{border-color:#e99a4b;background:linear-gradient(145deg,#fff6df,#ffe4e0);box-shadow:0 8px 22px #e77a4b30}
+.tile-featured:hover{box-shadow:0 12px 26px #e77a4b45}
+#gpsStatus{margin:10px 0 0}
+footer{gap:18px;margin:24px 0 18px}
+footer a{min-height:72px;border-radius:40px;font-size:clamp(18px,2.2vw,26px);box-shadow:0 7px 16px #12324722}
+.footer-ad{background:linear-gradient(110deg,#0788cf,#0757a0);color:#fff}
+.footer-help{background:linear-gradient(110deg,#ffe071,#f6b82c);color:#382600}
+@media(max-width:600px){
+ .app{padding:0 14px 26px}
+ .home-header{min-height:210px;margin:0 -14px;padding:14px 20px 30px;border-radius:0 0 28px 28px}
+ .home-header .logo{max-height:205px}
+ .home-panel{margin:-6px auto 18px!important;padding:24px 18px 25px!important;border-radius:24px!important}
+ .home-panel h1{font-size:clamp(25px,6vw,34px)}
+ .home-panel .sub{font-size:clamp(16px,4.3vw,21px);margin-bottom:22px}
+ .home-actions{gap:12px}
+ .home-tile{min-height:142px;padding:11px 5px;border-radius:23px;gap:8px;font-size:clamp(13px,3.7vw,17px);border-width:2.5px}
+ .home-tile .tile-icon{width:58px;height:58px}
+ footer{gap:10px;margin:18px 0}
+ footer a{min-height:62px;padding:8px 6px;font-size:clamp(15px,4vw,19px)}
+}
+@media(max-width:360px){.home-actions{gap:8px}.home-tile{min-height:128px;font-size:12px}.home-tile .tile-icon{width:50px;height:50px}}
+@media(min-width:900px){.home-header{min-height:270px}.home-header .logo{max-height:260px}.home-tile{min-height:190px}}
+
 </style>
 </head>
 <body>
@@ -190,23 +228,25 @@ body.locality-modal-open{overflow:hidden}
 </section>
 <div class="banner-zone banner-top"><div class="banner-inner" id="bannerTop"></div></div>
 <main class="app">
-<header>
+<header class="home-header">
   <img class="logo" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhqZmTLl0k6roUrM78-brPS-YfOXtnBpySaaE9GIgTjvMTUkcYd9nt5HZRtvn2cJ02iR1Kp4Z2j0SXAdtKY4ahyoj3Tah5_dDyvvqUEPwBg8SY6l0OyBvMf_KZYAThYOpxdxu4d_9azSul75JLJpGWyPtYb-zo_yrp_Xs3mWeM4oTOykVjgYSAGFxyOvnA/s1672/1001591849.png" alt="Catracho Móvil">
 </header>
-<section class="panel" id="home">
+<section class="panel home-panel" id="home">
   <h1>Encontrá lo que necesitás</h1>
   <p class="sub" id="welcomeText">Elegí una localidad para consultar negocios y teléfonos.</p>
   <div class="home-actions">
-    <button class="primary home-action" id="gpsBtn">Usar mi ubicación</button>
-    <button class="secondary home-action" id="manualBtn">Elegir localidad</button>
-    <button class="secondary home-action" id="jobsBtn">EMPLEOS</button>
-    <button class="secondary home-action" id="domiciliosBtn">DOMICILIOS</button>
-    <button class="secondary home-action" id="registerBtn">REGISTRA TU NEGOCIO</button>
+    <button class="home-tile tile-location" id="gpsBtn"><span class="tile-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4C18 4 9 14 9 28c0 17 23 33 23 33s23-16 23-33C55 14 46 4 32 4Z" fill="#159fe0"/><circle cx="32" cy="27" r="9" fill="white"/><ellipse cx="32" cy="61" rx="19" ry="3" fill="#ffd447"/></svg></span><span>USAR MI<br>UBICACIÓN</span></button>
+    <button class="home-tile tile-register" id="registerBtn"><span class="tile-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M7 25 32 7l25 18v31H7Z" fill="#f8c94b" stroke="#164b69" stroke-width="3"/><path d="M14 28h36v28H14Z" fill="#8bd6e9" stroke="#164b69" stroke-width="3"/><path d="M25 56V39h14v17" fill="#fff" stroke="#164b69" stroke-width="3"/><path d="M10 25h44" stroke="#164b69" stroke-width="4"/><circle cx="52" cy="51" r="11" fill="#f6b82c" stroke="white" stroke-width="2"/><path d="M52 45v12M46 51h12" stroke="white" stroke-width="3"/></svg></span><span>REGISTRÁ<br>TU NEGOCIO</span></button>
+    <button class="home-tile tile-manual" id="manualBtn"><span class="tile-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="m5 17 17-9 20 8 17-8v39l-17 9-20-8-17 8Z" fill="#b7e9e8" stroke="#2696a7" stroke-width="3"/><path d="M22 8v40M42 16v40" stroke="#2696a7" stroke-width="3"/><path d="M32 5c-9 0-14 6-14 14 0 10 14 23 14 23s14-13 14-23C46 11 41 5 32 5Z" fill="#0878bd"/><circle cx="32" cy="19" r="5" fill="white"/></svg></span><span>ELEGIR<br>LOCALIDAD</span></button>
+    <button class="home-tile tile-jobs" id="jobsBtn"><span class="tile-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="19" width="54" height="38" rx="6" fill="#0878bd"/><path d="M22 19v-7h20v7" fill="none" stroke="#164b69" stroke-width="5"/><path d="M5 32h54M27 31v7h10v-7" fill="none" stroke="#ffd447" stroke-width="4"/></svg></span><span>EMPLEOS</span></button>
+    <button class="home-tile tile-domicilios" id="domiciliosBtn"><span class="tile-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="18" cy="48" r="8" fill="#164b69"/><circle cx="49" cy="48" r="8" fill="#164b69"/><path d="M18 48h23l-8-18H22l-8 11M31 30h12l8 18M33 13l9-6 8 6" fill="none" stroke="#159fe0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 23h19l-4 9H8Z" fill="#ffd447"/><path d="M39 14h12v7H39Z" fill="#ffd447"/></svg></span><span>DOMICILIOS</span></button>
+    <button class="home-tile tile-featured" id="featuredBtn"><span class="tile-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M34 3c4 13-4 15 5 24 2-8 8-10 9-17 14 17 12 31-1 43-13 11-35 4-35-14 0-10 7-18 15-25-1 9 2 13 7 16 4-9-3-15 0-27Z" fill="#f6a326"/><path d="M32 34c6 8 1 10 7 14 1-4 4-6 5-9 7 10 1 20-9 20-9 0-15-8-10-16 2-4 5-6 7-9Z" fill="#ed5339"/></svg></span><span>DESTACADOS</span></button>
   </div>
   <div id="gpsStatus" class="status" aria-live="polite"></div>
 </section>
 
 
+<section class="panel hidden" id="featuredPanel"><div class="row"><div><h2>Negocios destacados</h2><p class="sub">Conocé los comercios que forman parte de nuestros destacados.</p></div><button class="secondary" id="featuredBack" type="button">Volver</button></div><div id="featuredList" class="business-list"></div></section>
 <section class="panel hidden" id="registerPanel">
   <div class="row"><div><h2>Registrá tu negocio gratis</h2><p class="sub">Completá los datos para solicitar tu incorporación a Catracho Móvil.</p></div><button class="secondary" id="registerBack" type="button">Volver</button></div>
   <div class="notice" style="margin-bottom:16px">El registro es gratuito. Tu negocio quedará pendiente de revisión y no aparecerá publicado hasta que sea aprobado. El logotipo es opcional; no subás fotografías personales en ese campo.</div>
@@ -486,6 +526,17 @@ function setupBusinessRegistration(){
   }finally{button.disabled=false;button.textContent="Enviar registro gratuito"}
  });
 }
+function showFeatured(){
+ closeLocalityModal();
+ ["domiciliosPanel","jobsPanel","directory","registerPanel"].forEach(id=>$(id).classList.add("hidden"));
+ $("featuredPanel").classList.remove("hidden");
+ const list=$("featuredList");list.innerHTML="";
+ const rows=businesses.filter(row=>validNow(row)&&yes(row.destacado));
+ if(!rows.length){const empty=document.createElement("p");empty.className="empty";empty.textContent="Próximamente encontrarás aquí nuestros negocios destacados.";list.appendChild(empty)}
+ rows.sort((a,b)=>String(a.negocio).localeCompare(String(b.negocio),"es"));
+ rows.forEach(item=>{const card=document.createElement("article");card.className="biz featured";const tag=document.createElement("span");tag.className="tag";tag.textContent="NEGOCIO DESTACADO";card.appendChild(tag);const head=document.createElement("div");head.className="biz-head";const logoBox=document.createElement("div");logoBox.className="biz-logo";const logoUrl=String(item.logotipo||"").trim();if(logoUrl){const img=document.createElement("img");img.src=logoUrl;img.alt="Logotipo de "+item.negocio;img.onerror=()=>{img.remove();logoBox.textContent="CM"};logoBox.appendChild(img)}else logoBox.textContent="CM";const info=document.createElement("div");info.className="biz-heading";const title=document.createElement("h3");title.textContent=item.negocio||"Negocio";info.appendChild(title);const meta=document.createElement("p");meta.className="biz-meta";meta.textContent=[item.categoria,item.localidad,item.departamento].filter(Boolean).join(" · ");info.appendChild(meta);head.append(logoBox,info);card.appendChild(head);if(item.detalle){const desc=document.createElement("p");desc.className="biz-description";desc.textContent=item.detalle;card.appendChild(desc)}const actions=document.createElement("div");actions.className="actions";if(item.tel1){const wa=document.createElement("a");wa.className="action-btn wa";wa.href=waUrl(item.tel1);wa.target="_blank";wa.rel="noopener";wa.textContent="WhatsApp";actions.appendChild(wa)}const more=document.createElement("button");more.type="button";more.className="action-btn detail";more.textContent="Ver ficha";more.addEventListener("click",()=>openDetail(item));actions.appendChild(more);card.appendChild(actions);list.appendChild(card)});
+ $("featuredPanel").scrollIntoView({behavior:"smooth",block:"start"});gtag("event","open_featured_section");
+}
 function showJobs(){ closeLocalityModal();$("domiciliosAd").classList.add("hidden");$("localitiesAd").classList.add("hidden");$("categoriesAd").classList.add("hidden");$("directory").classList.add("hidden");$("jobsPanel").classList.remove("hidden");$("jobsPanel").scrollIntoView({behavior:"smooth",block:"start"});gtag("event","open_jobs_section");}
 function openLocalityModal(){
  localityModalStage="departments";
@@ -667,6 +718,8 @@ async function init(){
  $("manualBtn").addEventListener("click",showLocalities);$("gpsBtn").addEventListener("click",findLocalityByGPS);$("changeLocality").addEventListener("click",showLocalities);$("localityClose").addEventListener("click",closeLocalityModal);$("localityBack").addEventListener("click",()=>{if(localityModalStage==="domicilio-list"){showDomicilios();}else if(localityModalStage==="businesses"){showModalCategories(selectedLocality)}else if(localityModalStage==="domicilio-localities"){closeLocalityModal()}else if(selectedLocality){selectedLocality="";localityModalStage="municipalities";showMunicipalities(selectedDepartment)}else{localityModalStage="departments";selectedDepartment="";$("localityModalTitle").textContent="Departamentos de Honduras";$("localityModalSubtitle").textContent="Seleccioná el departamento que querés consultar.";$("localityBack").classList.add("hidden");$("localityModalContent").innerHTML="";const grid=document.createElement("div");grid.className="locality-grid";DEPARTMENTS.forEach(([department])=>{const b=document.createElement("button");b.className="locality-btn";b.textContent=department;b.addEventListener("click",()=>showMunicipalities(department));grid.appendChild(b)});$("localityModalContent").appendChild(grid);$("localityModalContent").scrollTop=0}});
   $("jobsBtn").addEventListener("click",showJobs);
   $("registerBtn").addEventListener("click",openRegister);
+  $("featuredBtn").addEventListener("click",showFeatured);
+  $("featuredBack").addEventListener("click",()=>{$("featuredPanel").classList.add("hidden");window.scrollTo({top:0,behavior:"smooth"})});
   setupBusinessRegistration();
   $("domiciliosBtn").addEventListener("click",showDomicilios);
   $("domiciliosBack").addEventListener("click",()=>{$("domiciliosPanel").classList.add("hidden");$("domiciliosAd").classList.add("hidden");$("localitiesAd").classList.add("hidden");window.scrollTo({top:0,behavior:"smooth"})});
