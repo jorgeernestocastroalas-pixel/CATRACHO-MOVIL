@@ -74,6 +74,30 @@ h2{font-size:clamp(19px,4vw,25px);color:var(--navy)}
 .category-btn.category-tone-1,.locality-modal-content .category-btn.category-tone-1{background:#e2f1fc;color:#104d78;border:1.5px solid #9bc9e8;box-shadow:0 3px 10px rgba(26,111,170,.10)}
 .category-btn.category-tone-2,.locality-modal-content .category-btn.category-tone-2{background:#fff5d7;color:#70520a;border:1.5px solid #f0d47a;box-shadow:0 3px 10px rgba(173,132,23,.10)}
 .category-btn.active{filter:saturate(1.08);outline:3px solid #ffffff;box-shadow:0 0 0 5px #0878bd35}
+
+/* Navegación en tres niveles: paleta de identidad turquesa, azul y amarillo */
+.locality-btn.department-btn{
+ background:linear-gradient(145deg,#ffffff 0%,#e4f8f5 100%);color:#07566a;
+ border:1.5px solid #83d4cb;border-radius:15px;min-height:64px;
+ box-shadow:0 4px 11px rgba(10,105,120,.12);font-weight:850;
+}
+.locality-btn.department-btn:active{background:#d5f3ef;transform:translateY(1px)}
+.locality-btn.municipality-btn{
+ position:relative;overflow:hidden;text-align:left;padding:15px 14px 15px 23px;
+ background:linear-gradient(110deg,#ffffff 0%,#eef8fc 100%);color:#123e53;
+ border:1px solid #b9d9e4;border-radius:16px;min-height:72px;
+ box-shadow:0 4px 12px rgba(12,70,95,.12);font-weight:850;
+}
+.locality-btn.municipality-btn:before{
+ content:"";position:absolute;left:0;top:0;bottom:0;width:8px;
+ background:linear-gradient(180deg,#08b8c8 0%,#087dbb 55%,#ffd447 100%);
+}
+.locality-btn.municipality-btn:after{content:"›";position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:27px;color:#83aab8;font-weight:400}
+.category-btn.category-tone-0{background:linear-gradient(145deg,#ffffff 0%,#e0f7f3 100%);color:#07566a;border:1.5px solid #8bd8d0;border-radius:16px;min-height:92px;box-shadow:0 4px 12px rgba(18,132,139,.12)}
+.category-btn.category-tone-1{background:linear-gradient(145deg,#ffffff 0%,#e4f2fc 100%);color:#104d78;border:1.5px solid #9bc9e8;border-radius:16px;min-height:92px;box-shadow:0 4px 12px rgba(26,111,170,.12)}
+.category-btn.category-tone-2{background:linear-gradient(145deg,#ffffff 0%,#fff5d7 100%);color:#70520a;border:1.5px solid #f0d47a;border-radius:16px;min-height:92px;box-shadow:0 4px 12px rgba(173,132,23,.12)}
+.category-btn.active,.category-btn.category-tone-0.active,.category-btn.category-tone-1.active,.category-btn.category-tone-2.active{background:linear-gradient(135deg,#087dbb,#08b8c8);color:#fff;border-color:#087dbb;outline:3px solid #ffffff;box-shadow:0 0 0 5px #0878bd35}
+
 .jobs-intro{text-align:center;padding:12px 8px 20px}
 .jobs-person{width:96px;height:96px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#dff7f4,#e2f1fc 55%,#fff5d7);border:3px solid #fff;box-shadow:0 5px 16px #07365318}
 .jobs-person svg{width:66px;height:66px}
@@ -572,7 +596,7 @@ function openLocalityModal(){
  $("jobsPanel").classList.add("hidden");$("domiciliosAd").classList.add("hidden");$("domiciliosPanel").classList.add("hidden");$("categoriesAd").classList.add("hidden");$("directory").classList.add("hidden");$("results").classList.add("hidden");
  selectedDepartment="";selectedLocality="";selectedCategory="";
  $("localityModalContent").innerHTML="";$("localityModalTitle").textContent="Departamentos de Honduras";$("localityModalSubtitle").textContent="Seleccioná el departamento que querés consultar.";$("localityBack").classList.add("hidden");
- const grid=document.createElement("div");grid.className="locality-grid";DEPARTMENTS.forEach(([department])=>{const b=document.createElement("button");b.className="locality-btn";b.textContent=department;b.addEventListener("click",()=>showMunicipalities(department));grid.appendChild(b)});$("localityModalContent").appendChild(grid);
+ const grid=document.createElement("div");grid.className="locality-grid";DEPARTMENTS.forEach(([department])=>{const b=document.createElement("button");b.className="locality-btn department-btn";b.textContent=department;b.addEventListener("click",()=>showMunicipalities(department));grid.appendChild(b)});$("localityModalContent").appendChild(grid);
  $("localityModal").classList.add("open");$("localityModal").setAttribute("aria-hidden","false");document.body.classList.add("locality-modal-open");
  mountAdsterra($("localitiesAd"),false);
 }
@@ -600,7 +624,7 @@ function showMunicipalities(department){
  $("localityModalContent").innerHTML="";
  if(!names.length){const msg=document.createElement("p");msg.className="empty";msg.textContent="Todavía no hay negocios activos registrados en los municipios de este departamento."; $("localityModalContent").appendChild(msg);return}
  const grid=document.createElement("div");grid.className="locality-grid";
- names.forEach(name=>{const b=document.createElement("button");b.className="locality-btn";b.textContent=name;b.addEventListener("click",()=>showModalCategories(name));grid.appendChild(b)});
+ names.forEach(name=>{const b=document.createElement("button");b.className="locality-btn municipality-btn";b.textContent=name;b.addEventListener("click",()=>showModalCategories(name));grid.appendChild(b)});
  $("localityModalContent").appendChild(grid);
  $("localityModalContent").scrollTop=0;
 }
@@ -744,7 +768,7 @@ function initWelcome(){
  $("welcomeGps").addEventListener("click",()=>{hideModal("welcomeModal");findLocalityByGPS()})
 }
 async function init(){
- $("manualBtn").addEventListener("click",showLocalities);$("gpsBtn").addEventListener("click",findLocalityByGPS);$("changeLocality").addEventListener("click",showLocalities);$("localityClose").addEventListener("click",closeLocalityModal);$("localityBack").addEventListener("click",()=>{if(localityModalStage==="domicilio-list"){showDomicilios();}else if(localityModalStage==="businesses"){showModalCategories(selectedLocality)}else if(localityModalStage==="domicilio-localities"){closeLocalityModal()}else if(selectedLocality){selectedLocality="";localityModalStage="municipalities";showMunicipalities(selectedDepartment)}else{localityModalStage="departments";selectedDepartment="";$("localityModalTitle").textContent="Departamentos de Honduras";$("localityModalSubtitle").textContent="Seleccioná el departamento que querés consultar.";$("localityBack").classList.add("hidden");$("localityModalContent").innerHTML="";const grid=document.createElement("div");grid.className="locality-grid";DEPARTMENTS.forEach(([department])=>{const b=document.createElement("button");b.className="locality-btn";b.textContent=department;b.addEventListener("click",()=>showMunicipalities(department));grid.appendChild(b)});$("localityModalContent").appendChild(grid);$("localityModalContent").scrollTop=0}});
+ $("manualBtn").addEventListener("click",showLocalities);$("gpsBtn").addEventListener("click",findLocalityByGPS);$("changeLocality").addEventListener("click",showLocalities);$("localityClose").addEventListener("click",closeLocalityModal);$("localityBack").addEventListener("click",()=>{if(localityModalStage==="domicilio-list"){showDomicilios();}else if(localityModalStage==="businesses"){showModalCategories(selectedLocality)}else if(localityModalStage==="domicilio-localities"){closeLocalityModal()}else if(selectedLocality){selectedLocality="";localityModalStage="municipalities";showMunicipalities(selectedDepartment)}else{localityModalStage="departments";selectedDepartment="";$("localityModalTitle").textContent="Departamentos de Honduras";$("localityModalSubtitle").textContent="Seleccioná el departamento que querés consultar.";$("localityBack").classList.add("hidden");$("localityModalContent").innerHTML="";const grid=document.createElement("div");grid.className="locality-grid";DEPARTMENTS.forEach(([department])=>{const b=document.createElement("button");b.className="locality-btn department-btn";b.textContent=department;b.addEventListener("click",()=>showMunicipalities(department));grid.appendChild(b)});$("localityModalContent").appendChild(grid);$("localityModalContent").scrollTop=0}});
   $("jobsBtn").addEventListener("click",showJobs);
   $("registerBtn").addEventListener("click",openRegister);
   $("featuredBtn").addEventListener("click",showFeatured);
