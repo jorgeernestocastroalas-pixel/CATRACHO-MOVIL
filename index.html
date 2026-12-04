@@ -597,14 +597,14 @@ function setupBusinessRegistration(){
    if(selectedFile){
     if(selectedFile.size>5*1024*1024)throw new Error("El logotipo supera el límite de 5 MB.");
     if(!["image/jpeg","image/png","image/webp","image/gif"].includes(selectedFile.type))throw new Error("Formato no permitido. Elegí JPG, PNG, WEBP o GIF.");
-    $("registerLogoStatus").textContent="Subiendo logotipo a Drive…";
+    $("registerLogoStatus").textContent="Subiendo logotipo…";
     const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]||"");reader.onerror=()=>reject(new Error("No se pudo leer la imagen seleccionada."));reader.readAsDataURL(selectedFile)});
     const uploadResponse=await fetch(IMAGE_UPLOAD_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({fileName:selectedFile.name,mimeType:selectedFile.type,base64})});
     const uploadText=await uploadResponse.text();
     let uploadResult=null;try{uploadResult=JSON.parse(uploadText)}catch(_){}
     if(!uploadResponse.ok||!uploadResult||uploadResult.success!==true||!uploadResult.imageUrl)throw new Error(uploadResult&&uploadResult.error?uploadResult.error:"No se pudo confirmar la subida del logotipo.");
     logoUrl.value=uploadResult.imageUrl;
-    $("registerLogoStatus").textContent="Logotipo guardado en Drive correctamente.";
+    $("registerLogoStatus").textContent="Logotipo cargado correctamente.";
    }
   }catch(uploadError){
    status.textContent="No se pudo subir el logotipo: "+uploadError.message+" No se envió el registro. Revisá la imagen e intentá nuevamente.";
