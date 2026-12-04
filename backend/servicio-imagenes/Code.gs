@@ -94,7 +94,7 @@ function saveUploadStatus_(requestId, data) {
 function sanitizeFileName_(name) {
   let clean = String(name || 'logo')
     .replace(/[\\/:*?"<>|#%{}^~]/g, '-')
-    .replace(/\\s+/g, '-')
+    .replace(/\s+/g, '-')
     .replace(/-+/g, '-')
     .slice(0, 100);
   return clean || 'logo';
