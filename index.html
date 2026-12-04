@@ -736,7 +736,7 @@ async function init(){
  $("detailClose").addEventListener("click",()=>hideModal("detailModal"));
  $("detailModal").addEventListener("click",e=>{if(e.target.id==="detailModal")hideModal("detailModal")});
  $("advertiseLink").href=CFG.supportUrl;
- $("advertiseLink").textContent="Soporte";
+ $("advertiseLink").querySelector("span").textContent="SOPORTE";
   try{
    businesses=await fetchNegociosNuevos();
    campaigns=[];
