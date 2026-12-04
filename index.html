@@ -197,6 +197,21 @@ input[type=search]{width:100%;padding:13px;border:1px solid var(--line);border-r
 .locality-modal-content .modal-business-list{grid-template-columns:1fr;gap:10px}
 .locality-modal-content .biz:not(.featured){padding:10px 12px}
 body.locality-modal-open{overflow:hidden}
+
+/* Destacados: navegación modal, tarjetas compactas y botón principal */
+.featured-modal-content{padding:18px clamp(14px,3vw,36px) 28px}
+.featured-modal-list{grid-template-columns:1fr;gap:12px;max-width:1050px;margin:0 auto}
+.featured-modal-list .featured-compact{padding:12px 14px;gap:9px;border:2px solid #d9b83c;border-radius:17px;background:linear-gradient(145deg,#fffdf4 0%,#fff 72%);box-shadow:0 5px 14px rgba(119,88,0,.10)}
+.featured-compact .tag{align-self:stretch;justify-content:center;margin:0 0 1px;padding:7px 10px;background:linear-gradient(90deg,#fff0b5,#ffe28a);border-color:#e9c85b;color:#725300;font-size:12px}
+.featured-compact .biz-head{gap:12px}
+.featured-compact .biz-logo{width:58px;height:58px;flex-basis:58px}
+.featured-compact h3{font-size:18px;line-height:1.2}
+.featured-compact .biz-meta{font-size:13px;line-height:1.25;margin-top:4px}
+.featured-view-button{grid-column:auto!important;width:100%;min-height:46px;margin-top:1px;border:0!important;border-radius:12px!important;background:linear-gradient(105deg,#0878bd 0%,#08a9c2 58%,#0a83b8 100%)!important;color:#fff!important;font-size:15px!important;font-weight:900;letter-spacing:.035em;box-shadow:0 4px 11px #0878bd30}
+#detailSponsor,#detailAd{display:none!important}
+@media(min-width:700px){.featured-modal-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.featured-modal-list .featured-compact{padding:15px}.featured-compact .biz-logo{width:68px;height:68px;flex-basis:68px}}
+@media(min-width:1100px){.featured-modal-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}}
+
 @media(min-width:700px){.locality-modal-content .modal-business-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.locality-modal-content .biz:not(.featured){padding:11px 12px}}
 @media(min-width:1100px){.locality-modal-content .modal-business-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
 @media(max-width:480px){.biz:not(.featured) .biz-logo{width:42px;height:42px;flex-basis:42px}.biz:not(.featured) .biz-head{gap:8px}.biz:not(.featured) h3{font-size:15px}.biz:not(.featured) .action-btn{font-size:10px;padding:7px 8px}}
@@ -580,15 +595,27 @@ function setupBusinessRegistration(){
  });
 }
 function showFeatured(){
- closeLocalityModal();
- ["domiciliosPanel","jobsPanel","directory","registerPanel"].forEach(id=>$(id).classList.add("hidden"));
- $("featuredPanel").classList.remove("hidden");
- const list=$("featuredList");list.innerHTML="";
- const rows=businesses.filter(row=>validNow(row)&&yes(row.destacado));
- if(!rows.length){const empty=document.createElement("p");empty.className="empty";empty.textContent="Próximamente encontrarás aquí nuestros negocios destacados.";list.appendChild(empty)}
- rows.sort((a,b)=>String(a.negocio).localeCompare(String(b.negocio),"es"));
- rows.forEach(item=>{const card=document.createElement("article");card.className="biz featured";const tag=document.createElement("span");tag.className="tag";tag.textContent="NEGOCIO DESTACADO";card.appendChild(tag);const head=document.createElement("div");head.className="biz-head";const logoBox=document.createElement("div");logoBox.className="biz-logo";const logoUrl=String(item.logotipo||"").trim();if(logoUrl){const img=document.createElement("img");img.src=logoUrl;img.alt="Logotipo de "+item.negocio;img.onerror=()=>{img.remove();logoBox.textContent="CM"};logoBox.appendChild(img)}else logoBox.textContent="CM";const info=document.createElement("div");info.className="biz-heading";const title=document.createElement("h3");title.textContent=item.negocio||"Negocio";info.appendChild(title);const meta=document.createElement("p");meta.className="biz-meta";meta.textContent=[item.categoria,item.localidad,item.departamento].filter(Boolean).join(" · ");info.appendChild(meta);head.append(logoBox,info);card.appendChild(head);if(item.detalle){const desc=document.createElement("p");desc.className="biz-description";desc.textContent=item.detalle;card.appendChild(desc)}const actions=document.createElement("div");actions.className="actions";if(item.tel1){const wa=document.createElement("a");wa.className="action-btn wa";wa.href=waUrl(item.tel1);wa.target="_blank";wa.rel="noopener";wa.textContent="WhatsApp";actions.appendChild(wa)}const more=document.createElement("button");more.type="button";more.className="action-btn detail";more.textContent="Ver ficha";more.addEventListener("click",()=>openDetail(item));actions.appendChild(more);card.appendChild(actions);list.appendChild(card)});
- $("featuredPanel").scrollIntoView({behavior:"smooth",block:"start"});gtag("event","open_featured_section");
+ ["domiciliosPanel","jobsPanel","directory","registerPanel","featuredPanel"].forEach(id=>$(id).classList.add("hidden"));
+ $("domiciliosAd").classList.add("hidden");$("categoriesAd").classList.add("hidden");$("localitiesAd").innerHTML="";$("localityModal").classList.add("open");$("localityModal").setAttribute("aria-hidden","false");document.body.classList.add("locality-modal-open");
+ $("localityModalTitle").textContent="Negocios destacados";$("localityModalSubtitle").textContent="Conocé los comercios que forman parte de nuestros destacados.";$("localityBack").classList.add("hidden");$("localityModalContent").innerHTML="";$("localityModalContent").classList.add("featured-modal-content");$("localityModal").querySelector(".locality-modal-ad").classList.add("hidden");
+ const rows=businesses.filter(row=>validNow(row)&&yes(row.destacado)).sort((a,b)=>String(a.negocio).localeCompare(String(b.negocio),"es"));
+ if(!rows.length){const empty=document.createElement("p");empty.className="empty";empty.textContent="Próximamente encontrarás aquí nuestros negocios destacados."; $("localityModalContent").appendChild(empty)}
+ const list=document.createElement("div");list.className="business-list featured-modal-list";
+ rows.forEach(item=>{
+  const card=document.createElement("article");card.className="biz featured featured-compact";
+  const tag=document.createElement("span");tag.className="tag";tag.textContent="★ NEGOCIO DESTACADO";card.appendChild(tag);
+  const head=document.createElement("div");head.className="biz-head";
+  const logoBox=document.createElement("div");logoBox.className="biz-logo";
+  const logoUrl=String(item.logotipo||item.logo||item.logo_url||item.url_logo||item.imagen_logo||"").trim();
+  if(logoUrl){const img=document.createElement("img");img.src=logoUrl;img.alt="Logotipo de "+(item.negocio||"negocio");img.loading="lazy";img.onerror=()=>{img.remove();logoBox.textContent="CM"};logoBox.appendChild(img)}else logoBox.textContent="CM";
+  const info=document.createElement("div");info.className="biz-heading";
+  const title=document.createElement("h3");title.textContent=item.negocio||"Negocio";info.appendChild(title);
+  const meta=document.createElement("p");meta.className="biz-meta";meta.textContent=[item.categoria,item.localidad,item.departamento].filter(Boolean).join(" · ");info.appendChild(meta);
+  head.append(logoBox,info);card.appendChild(head);
+  const more=document.createElement("button");more.type="button";more.className="action-btn detail featured-view-button";more.textContent="VER FICHA";more.addEventListener("click",()=>openDetail(item));card.appendChild(more);
+  list.appendChild(card);
+ });
+ $("localityModalContent").appendChild(list);gtag("event","open_featured_section");
 }
 function showJobs(){ closeLocalityModal();$("domiciliosAd").classList.add("hidden");$("localitiesAd").classList.add("hidden");$("categoriesAd").classList.add("hidden");$("directory").classList.add("hidden");$("jobsPanel").classList.remove("hidden");$("jobsPanel").scrollIntoView({behavior:"smooth",block:"start"});gtag("event","open_jobs_section");}
 function openLocalityModal(){
@@ -723,7 +750,7 @@ function openDetail(item){
  $("detailName").textContent=item.negocio||"Ficha comercial";$("detailDescription").textContent=item.detalle||"";$("detailAddress").textContent=item.direccion?item.direccion:"";const extra=[];if(item.horario)extra.push("Horario: "+item.horario);if(item.__domicilioExtra)extra.push(item.__domicilioExtra);$("detailExtra").textContent=extra.join("\n");$("detailSponsor").classList.add("hidden");const bannerUrl=String(item.banner||item.banner_url||item.imagen_banner||"").trim();const bannerWrap=$("detailBannerWrap");const bannerImage=$("detailBanner");bannerImage.onload=()=>bannerWrap.classList.remove("hidden");bannerImage.onerror=()=>bannerWrap.classList.add("hidden");if(bannerUrl){bannerImage.src=bannerUrl}else{bannerImage.removeAttribute("src");bannerWrap.classList.add("hidden")}const logoUrl=String(item.logotipo||item.logo||item.logo_url||item.url_logo||item.imagen_logo||"").trim();const detailLogo=$("detailLogo");detailLogo.onload=()=> $("detailLogoWrap").classList.remove("hidden");detailLogo.onerror=()=> $("detailLogoWrap").classList.add("hidden");if(logoUrl){detailLogo.src=logoUrl}else{detailLogo.removeAttribute("src");$("detailLogoWrap").classList.add("hidden")}
  const wrap=$("detailActions");wrap.innerHTML="";
  const phone=[item.tel1,item.tel2].find(Boolean);if(phone){const wa=document.createElement("a");wa.className="action-btn wa";wa.href=waUrl(phone);wa.target="_blank";wa.rel="noopener";wa.textContent="WhatsApp";wrap.appendChild(wa)}const maps=String(item.google_maps||item.googleMaps||item.google_maps_url||item.maps||"").trim();if(maps){const mapButton=document.createElement("a");mapButton.className="action-btn";mapButton.href=/^https?:\/\//i.test(maps)?maps:"https://"+maps;mapButton.target="_blank";mapButton.rel="noopener noreferrer";mapButton.textContent="Ver ubicación en Google Maps";wrap.appendChild(mapButton)}const website=String(item.sitio_web||item.website||item.pagina_web||"").trim();if(website){const site=document.createElement("a");site.className="action-btn";site.href=/^https?:\/\//i.test(website)?website:"https://"+website;site.target="_blank";site.rel="noopener noreferrer";site.textContent="Sitio web";wrap.appendChild(site)}const share=document.createElement("button");share.type="button";share.className="action-btn";share.textContent="Compartir";share.addEventListener("click",()=>shareBusiness(item));wrap.appendChild(share);
- showModal("detailModal");mountAdsterra($("detailAd"),false)
+ showModal("detailModal")
 }
 function bannerMatches(banner,position){return validNow(banner)&&norm(banner.posicion)===norm(position)&&inLocality(banner,selectedLocality)}
 function mountAdsterra(container,scaled=true){
@@ -772,7 +799,7 @@ async function init(){
   $("jobsBtn").addEventListener("click",showJobs);
   $("registerBtn").addEventListener("click",openRegister);
   $("featuredBtn").addEventListener("click",showFeatured);
-  $("featuredBack").addEventListener("click",()=>{$("featuredPanel").classList.add("hidden");window.scrollTo({top:0,behavior:"smooth"})});
+  $("featuredBack").addEventListener("click",()=>closeLocalityModal());
   setupBusinessRegistration();
   $("domiciliosBtn").addEventListener("click",showDomicilios);
   $("domiciliosBack").addEventListener("click",()=>{$("domiciliosPanel").classList.add("hidden");$("domiciliosAd").classList.add("hidden");$("localitiesAd").classList.add("hidden");window.scrollTo({top:0,behavior:"smooth"})});
