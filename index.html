@@ -597,14 +597,35 @@ function setupBusinessRegistration(){
    if(selectedFile){
     if(selectedFile.size>5*1024*1024)throw new Error("El logotipo supera el límite de 5 MB.");
     if(!["image/jpeg","image/png","image/webp","image/gif"].includes(selectedFile.type))throw new Error("Formato no permitido. Elegí JPG, PNG, WEBP o GIF.");
+    $("registerLogoStatus").textContent="Preparando imagen…";
+    let uploadFile=selectedFile;
+    // Reducir imágenes grandes en el teléfono sin perder transparencia PNG.
+    if(selectedFile.type!=="image/gif" && selectedFile.size>900*1024 && "createImageBitmap" in window){
+     try{
+      const bitmap=await createImageBitmap(selectedFile);
+      const scale=Math.min(1,1400/Math.max(bitmap.width,bitmap.height));
+      const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+      const ctx=canvas.getContext("2d");ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,selectedFile.type==="image/png"?"image/png":"image/jpeg",0.82));
+      if(blob && blob.size<selectedFile.size)uploadFile=new File([blob],selectedFile.type==="image/png"?selectedFile.name.replace(/\.[^.]+$/,".png"):selectedFile.name.replace(/\.[^.]+$/,".jpg"),{type:blob.type});
+     }catch(compressionError){console.warn("Se enviará la imagen original:",compressionError)}
+    }
     $("registerLogoStatus").textContent="Subiendo logotipo…";
-    const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]||"");reader.onerror=()=>reject(new Error("No se pudo leer la imagen seleccionada."));reader.readAsDataURL(selectedFile)});
-    const uploadResponse=await fetch(IMAGE_UPLOAD_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({fileName:selectedFile.name,mimeType:selectedFile.type,base64})});
-    const uploadText=await uploadResponse.text();
+    const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]||"");reader.onerror=()=>reject(new Error("No se pudo leer la imagen seleccionada."));reader.readAsDataURL(uploadFile)});
+    const controller=new AbortController();
+    const uploadTimer=setTimeout(()=>controller.abort(),25000);
+    let uploadResponse,uploadText;
+    try{
+     uploadResponse=await fetch(IMAGE_UPLOAD_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({fileName:uploadFile.name,mimeType:uploadFile.type,base64}),signal:controller.signal});
+     uploadText=await uploadResponse.text();
+    }catch(networkError){
+     if(networkError&&networkError.name==="AbortError")throw new Error("La carga tardó más de 25 segundos. Probá con una imagen más pequeña o intentá nuevamente.");
+     throw new Error("No se pudo conectar con el servicio de imágenes. Revisá tu conexión e intentá nuevamente.");
+    }finally{clearTimeout(uploadTimer)}
     let uploadResult=null;try{uploadResult=JSON.parse(uploadText)}catch(_){}
-    if(!uploadResponse.ok||!uploadResult||uploadResult.success!==true||!uploadResult.imageUrl)throw new Error(uploadResult&&uploadResult.error?uploadResult.error:"No se pudo confirmar la subida del logotipo.");
+    if(!uploadResponse.ok||!uploadResult||uploadResult.success!==true||!uploadResult.imageUrl)throw new Error(uploadResult&&uploadResult.error?uploadResult.error:"El servicio no confirmó la carga. Intentá nuevamente.");
     logoUrl.value=uploadResult.imageUrl;
-    $("registerLogoStatus").textContent="Logotipo cargado correctamente.";
+    $("registerLogoStatus").textContent="Imagen cargada correctamente.";
    }
   }catch(uploadError){
    status.textContent="No se pudo subir el logotipo: "+uploadError.message+" No se envió el registro. Revisá la imagen e intentá nuevamente.";
