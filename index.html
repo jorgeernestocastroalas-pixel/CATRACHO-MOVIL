@@ -669,9 +669,16 @@ function setupBusinessRegistration(){
     $("registerLogoStatus").textContent="Imagen cargada correctamente.";
    }
   }catch(uploadError){
-   status.textContent="No se pudo subir el logotipo: "+uploadError.message+" No se envió el registro. Revisá la imagen e intentá nuevamente.";
    console.error("Carga de logotipo:",uploadError);
-   button.disabled=false;button.textContent="Enviar registro gratuito";return;
+   const continueWithoutLogo=window.confirm("No se pudo guardar el logotipo: "+uploadError.message+"\n\n¿Querés enviar el registro SIN imagen?\n\nAceptar: registrar el negocio sin logotipo.\nCancelar: dejar el formulario abierto para esperar o intentar subir la imagen nuevamente.");
+   if(continueWithoutLogo){
+    logoUrl.value="";
+    $("registerLogoStatus").textContent="Se registrará el negocio sin logotipo.";
+    status.textContent="Continuando con el registro sin imagen…";
+   }else{
+    status.textContent="El registro quedó pendiente. Podés volver a intentar subir la imagen cuando quieras.";
+    button.disabled=false;button.textContent="Enviar registro gratuito";return;
+   }
   }
   const payload=new URLSearchParams();
   for(const [key,value] of new FormData(form).entries())payload.append(key,String(value).trim());
