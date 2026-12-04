@@ -213,6 +213,14 @@ footer a{min-height:72px;border-radius:40px;font-size:clamp(18px,2.2vw,26px);box
 @media(max-width:360px){.home-actions{gap:8px}.home-tile{min-height:128px;font-size:12px}.home-tile .tile-icon{width:50px;height:50px}}
 @media(min-width:900px){.home-header{min-height:270px}.home-header .logo{max-height:260px}.home-tile{min-height:190px}}
 
+
+.home-footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:26px 0 20px}
+.home-footer a{display:flex;flex-direction:row;gap:12px;justify-content:center;align-items:center;min-height:82px;padding:12px 18px;border-radius:48px;text-decoration:none;font-weight:850;font-size:clamp(18px,2.2vw,27px);line-height:1.05;box-shadow:0 8px 18px #12324724;transition:transform .18s ease,box-shadow .18s ease}
+.home-footer a:hover{transform:translateY(-3px);box-shadow:0 12px 24px #12324730}
+.home-footer svg{width:52px;height:52px;flex:0 0 52px}
+@media(max-width:600px){.home-footer{gap:10px;margin:20px 0 16px}.home-footer a{min-height:68px;padding:8px 9px;gap:7px;font-size:clamp(14px,3.8vw,19px)}.home-footer svg{width:38px;height:38px;flex-basis:38px}}
+@media(max-width:360px){.home-footer a{font-size:13px;gap:5px;padding:7px 5px}.home-footer svg{width:32px;height:32px;flex-basis:32px}}
+
 </style>
 </head>
 <body>
@@ -300,9 +308,9 @@ footer a{min-height:72px;border-radius:40px;font-size:clamp(18px,2.2vw,26px);box
     <div class="business-list" id="businessList"></div>
   </div>
 </section>
-<footer>
-  <a class="footer-ad" id="advertiseLink" href="#">Soporte</a>
-  <a class="footer-help" href="https://guia.puntoventa.shop/2026/11/campana-solidaria-local-con-un-clic.html" target="_blank" rel="noopener">Ayuda humanitaria</a>
+<footer class="home-footer">
+  <a class="footer-ad" id="advertiseLink" href="#"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 27v12h10l25 13V14L18 27H8Z" fill="#a9e8ff"/><path d="M18 39 23 56h11l-7-13" fill="#ffd447"/><path d="M48 23c6 5 6 15 0 20M53 15c11 9 11 27 0 36" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/></svg><span>Publicidad</span></a>
+  <a class="footer-help" href="https://guia.puntoventa.shop/2026/11/campana-solidaria-local-con-un-clic.html" target="_blank" rel="noopener"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 52S8 38 8 22c0-8 6-13 14-13 5 0 9 3 10 8 2-5 6-8 12-8 8 0 13 6 13 14 0 15-25 29-25 29Z" fill="#87500b"/><path d="M5 43c8-6 17-5 25-1l9 5c4 2 8 1 11-2l7-7c3-3 7 1 4 5L49 56c-4 4-10 5-15 3L18 53 7 55" fill="#a96b16"/><path d="M5 43c8-6 17-5 25-1l9 5c4 2 8 1 11-2l7-7c3-3 7 1 4 5L49 56c-4 4-10 5-15 3L18 53 7 55" fill="none" stroke="#87500b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Ayuda humanitaria</span></a>
 </footer>
 </main>
 <div class="banner-zone banner-bottom"><div class="banner-inner" id="bannerBottom"></div></div>
