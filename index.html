@@ -704,8 +704,14 @@ function setupBusinessRegistration(){
   payload.set("estado","PENDIENTE");
   payload.set("origen","AUTORREGISTRO");
   try{
-   const response=await fetch(NEGOCIOS_API,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:payload.toString(),redirect:"follow"});
-   const body=await response.text();
+   const registrationController=new AbortController();
+   const registrationTimeout=setTimeout(()=>registrationController.abort(),25000);
+   let response;
+   let body;
+   try{
+    response=await fetch(NEGOCIOS_API,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:payload.toString(),redirect:"follow",signal:registrationController.signal});
+    body=await response.text();
+   }finally{clearTimeout(registrationTimeout)}
    let result=null;
    try{result=JSON.parse(body)}catch(_){}
    if(!response.ok||!result||result.success!==true)throw new Error(result&&result.error?result.error:"El servidor no confirmó que el registro se guardó. No vuelvas a enviarlo todavía; contactanos para verificarlo.");
@@ -713,7 +719,9 @@ function setupBusinessRegistration(){
    status.textContent="¡Solicitud recibida! Tu negocio quedó pendiente de revisión. Te contactaremos cuando sea aprobado.";
    gtag("event","business_registration_submitted",{department:payload.get("departamento"),category:payload.get("categoria")});
   }catch(error){
-   status.textContent="No pudimos confirmar el envío: "+error.message+" Podés escribirnos por WhatsApp para completar el registro.";
+   status.textContent=error&&error.name==="AbortError"
+    ?"El servidor tardó más de 25 segundos y no pudimos confirmar el registro. No lo vuelvas a enviar todavía; contactanos por WhatsApp para verificar si llegó."
+    :"No pudimos confirmar el envío: "+error.message+" Podés escribirnos por WhatsApp para completar el registro.";
    console.error("Registro de negocio:",error);
   }finally{button.disabled=false;button.textContent="Enviar registro gratuito"}
  });
