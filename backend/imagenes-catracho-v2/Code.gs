@@ -273,7 +273,7 @@ function extensionForMime_(mimeType) {
 
 function cleanFileName_(name) {
   return String(name || 'imagen')
-    .replace(/\\.[^.]*$/, '')
+    .replace(/\.[^.]*$/, '')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-zA-Z0-9_-]+/g, '-')
