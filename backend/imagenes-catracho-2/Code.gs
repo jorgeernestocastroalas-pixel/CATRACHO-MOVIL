@@ -6,13 +6,13 @@
  * POST: requestId, fileName, mimeType, base64
  * GET:  ?id=REQUEST_ID&callback=CALLBACK
  *
- * La carpeta "Imagenes Catracho" se busca en Drive y, si no existe,
- * se crea automáticamente. No hace falta editar IDs.
+ * Usa la carpeta existente "Imagenes Catracho". Si no la encuentra por nombre,
+ * crea una carpeta con ese mismo nombre; no crea una segunda carpeta numerada.
  */
 
 const CONFIG = Object.freeze({
   SERVICE_NAME: 'Imagenes Catracho 2',
-  FOLDER_NAME: 'Imagenes Catracho 2',
+  FOLDER_NAME: 'Imagenes Catracho',
   MAX_BYTES: 5 * 1024 * 1024,
   ALLOWED_MIME_TYPES: [
     'image/jpeg',
@@ -212,7 +212,7 @@ function readPayload_(e) {
 
 function getImageFolder_() {
   const properties = PropertiesService.getScriptProperties();
-  const storedId = properties.getProperty('CM_IMAGE2_FOLDER_ID');
+  const storedId = properties.getProperty('CM_IMAGE_FOLDER_ID');
 
   if (storedId) {
     try {
