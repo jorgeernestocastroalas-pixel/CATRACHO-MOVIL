@@ -44,9 +44,13 @@ function doPost(e) {
     if ((!payload.requestId || !payload.base64) && e.postData && e.postData.contents) {
       payload = JSON.parse(e.postData.contents);
     }
-    if (!payload.requestId || !payload.base64) throw new Error('La solicitud llegó incompleta.');
+    // Capturar el identificador ANTES de validar el resto, para que cualquier
+    // error de parámetros pueda notificarse al sondeo JSONP del navegador.
     requestId = String(payload.requestId || '');
-    if (!/^[a-zA-Z0-9_-]{12,80}$/.test(requestId)) throw new Error('Identificador de carga inválido.');
+    if (requestId && !/^[a-zA-Z0-9_-]{12,80}$/.test(requestId)) {
+      throw new Error('Identificador de carga inválido.');
+    }
+    if (!requestId || !payload.base64) throw new Error('La solicitud llegó incompleta.');
 
     saveUploadStatus_(requestId, { success: false, status: 'processing' });
 
