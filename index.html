@@ -42,6 +42,16 @@ body.install-open{overflow:hidden}
 .app{width:min(100%,1440px);margin:auto;padding:24px 28px 44px}
 header{background:transparent;border:0;border-radius:16px;padding:0;margin:0 0 12px;box-shadow:none;overflow:visible;text-align:center}
 .logo{display:block;width:100%;height:auto;max-height:210px;object-fit:contain;object-position:center;margin:0 auto;border-radius:14px}
+/* Decoración navideña temporal: solo se activa durante diciembre */
+.home-header{position:relative}
+.christmas-garland,.christmas-hat{display:none}
+.home-header.christmas-active{padding-top:22px}
+.home-header.christmas-active .christmas-garland{position:absolute;z-index:3;display:flex;align-items:center;justify-content:space-around;gap:clamp(3px,2vw,18px);left:0;right:0;top:0;height:34px;padding:0 8px;border-radius:12px 12px 0 0;background:linear-gradient(180deg,#075b36,#087b45);box-shadow:0 3px 8px #07365335;color:#fff;font-size:clamp(13px,3.2vw,22px);line-height:1}
+.home-header.christmas-active .christmas-garland:before,.home-header.christmas-active .christmas-garland:after{content:"";position:absolute;left:0;right:0;height:2px;background:#e5bd43;top:5px}
+.home-header.christmas-active .christmas-garland span{position:relative;z-index:1;filter:drop-shadow(0 1px 1px #173b24)}
+.home-header.christmas-active .christmas-hat{position:absolute;z-index:4;display:block;right:5%;top:35px;font-size:clamp(30px,7vw,54px);transform:rotate(16deg);filter:drop-shadow(0 3px 3px #07365355);pointer-events:none}
+@media(max-width:480px){.home-header.christmas-active{padding-top:19px}.home-header.christmas-active .christmas-garland{height:29px}.home-header.christmas-active .christmas-hat{top:28px;right:4%;font-size:34px}}
+
 .banner-zone{position:relative;left:auto;right:auto;z-index:1;display:flex;justify-content:center;align-items:center;background:rgba(191,234,255,.97);padding:0 8px;min-height:50px;height:50px;border-bottom:1px solid #79c7ed}
 .banner-top{top:auto}.banner-bottom{bottom:auto;border-bottom:0;border-top:1px solid #79c7ed}
 .banner-inner{width:min(100%,400px);height:50px;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -301,7 +311,9 @@ footer a{min-height:72px;border-radius:40px;font-size:clamp(18px,2.2vw,26px);box
 </section>
 <div class="banner-zone banner-top"><div class="banner-inner" id="bannerTop"></div></div>
 <main class="app">
-<header class="home-header">
+<header class="home-header" id="homeHeader">
+  <div class="christmas-garland" aria-hidden="true"><span>🎄</span><span>🔴</span><span>🟡</span><span>🟢</span><span>✨</span><span>🔴</span><span>🟡</span><span>🟢</span><span>🎄</span></div>
+  <span class="christmas-hat" aria-hidden="true">🎅</span>
   <img class="logo" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhqZmTLl0k6roUrM78-brPS-YfOXtnBpySaaE9GIgTjvMTUkcYd9nt5HZRtvn2cJ02iR1Kp4Z2j0SXAdtKY4ahyoj3Tah5_dDyvvqUEPwBg8SY6l0OyBvMf_KZYAThYOpxdxu4d_9azSul75JLJpGWyPtYb-zo_yrp_Xs3mWeM4oTOykVjgYSAGFxyOvnA/s1672/1001591849.png" alt="Catracho Móvil">
 </header>
 <section class="panel home-panel" id="home">
@@ -974,6 +986,11 @@ async function init(){
   updateBanners();initWelcome()
 }
 init();setupPWAInstall();
+// La decoración navideña se activa automáticamente en diciembre y desaparece en enero.
+(function(){
+ const header=document.getElementById("homeHeader");
+ if(header && new Date().getMonth()===11) header.classList.add("christmas-active");
+})();
 if("serviceWorker" in navigator){window.addEventListener("load",async()=>{try{const registration=await navigator.serviceWorker.register("/service-worker.js",{updateViaCache:"none"});await registration.update();}catch(error){console.warn("No se pudo actualizar el service worker:",error)}})}
 </script>
 </body>
