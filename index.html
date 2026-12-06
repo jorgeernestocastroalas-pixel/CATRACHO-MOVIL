@@ -42,15 +42,15 @@ body.install-open{overflow:hidden}
 .app{width:min(100%,1440px);margin:auto;padding:24px 28px 44px}
 header{background:transparent;border:0;border-radius:16px;padding:0;margin:0 0 12px;box-shadow:none;overflow:visible;text-align:center}
 .logo{display:block;width:100%;height:auto;max-height:210px;object-fit:contain;object-position:center;margin:0 auto;border-radius:14px}
-/* Decoración navideña temporal: solo se activa durante diciembre */
+/* Decoración navideña temporal: guirnaldas en las esquinas y gorro sobre el isotipo */
 .home-header{position:relative}
 .christmas-garland,.christmas-hat{display:none}
-.home-header.christmas-active{padding-top:22px}
-.home-header.christmas-active .christmas-garland{position:absolute;z-index:3;display:flex;align-items:center;justify-content:space-around;gap:clamp(3px,2vw,18px);left:0;right:0;top:0;height:34px;padding:0 8px;border-radius:12px 12px 0 0;background:linear-gradient(180deg,#075b36,#087b45);box-shadow:0 3px 8px #07365335;color:#fff;font-size:clamp(13px,3.2vw,22px);line-height:1}
-.home-header.christmas-active .christmas-garland:before,.home-header.christmas-active .christmas-garland:after{content:"";position:absolute;left:0;right:0;height:2px;background:#e5bd43;top:5px}
-.home-header.christmas-active .christmas-garland span{position:relative;z-index:1;filter:drop-shadow(0 1px 1px #173b24)}
-.home-header.christmas-active .christmas-hat{position:absolute;z-index:4;display:block;right:5%;top:35px;font-size:clamp(30px,7vw,54px);transform:rotate(16deg);filter:drop-shadow(0 3px 3px #07365355);pointer-events:none}
-@media(max-width:480px){.home-header.christmas-active{padding-top:19px}.home-header.christmas-active .christmas-garland{height:29px}.home-header.christmas-active .christmas-hat{top:28px;right:4%;font-size:34px}}
+.home-header.christmas-active .christmas-garland{display:block;position:absolute;z-index:3;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+.christmas-garland svg{display:block;width:100%;height:100%}
+.home-header.christmas-active .christmas-hat{display:block;position:absolute;z-index:4;left:calc(50% - min(38vw,285px));top:3%;width:clamp(62px,10vw,118px);height:auto;transform:rotate(-13deg);filter:drop-shadow(0 3px 4px #07365355);pointer-events:none}
+@media(max-width:600px){
+ .home-header.christmas-active .christmas-hat{left:9%;top:2%;width:clamp(58px,17vw,88px)}
+}
 
 .banner-zone{position:relative;left:auto;right:auto;z-index:1;display:flex;justify-content:center;align-items:center;background:rgba(191,234,255,.97);padding:0 8px;min-height:50px;height:50px;border-bottom:1px solid #79c7ed}
 .banner-top{top:auto}.banner-bottom{bottom:auto;border-bottom:0;border-top:1px solid #79c7ed}
@@ -312,8 +312,26 @@ footer a{min-height:72px;border-radius:40px;font-size:clamp(18px,2.2vw,26px);box
 <div class="banner-zone banner-top"><div class="banner-inner" id="bannerTop"></div></div>
 <main class="app">
 <header class="home-header" id="homeHeader">
-  <div class="christmas-garland" aria-hidden="true"><span>🎄</span><span>🔴</span><span>🟡</span><span>🟢</span><span>✨</span><span>🔴</span><span>🟡</span><span>🟢</span><span>🎄</span></div>
-  <span class="christmas-hat" aria-hidden="true">🎅</span>
+  <div class="christmas-garland" aria-hidden="true">
+    <svg viewBox="0 0 1000 260" preserveAspectRatio="none">
+      <g fill="none" stroke-linecap="round">
+        <path d="M0 0 C55 35 62 120 0 205 M1000 0 C945 35 938 120 1000 205" stroke="#123f20" stroke-width="24"/>
+        <path d="M0 0 C55 35 62 120 0 205 M1000 0 C945 35 938 120 1000 205" stroke="#286b32" stroke-width="15"/>
+        <path d="M5 12 L70 52 M3 38 L82 78 M8 67 L85 102 M13 96 L77 127 M10 127 L65 151 M18 157 L58 174 M995 12 L930 52 M997 38 L918 78 M992 67 L915 102 M987 96 L923 127 M990 127 L935 151 M982 157 L942 174" stroke="#477d39" stroke-width="8"/>
+        <path d="M0 8 C55 45 65 130 8 195 M1000 8 C945 45 935 130 992 195" stroke="#d7b75b" stroke-width="3" stroke-dasharray="2 13"/>
+      </g>
+      <g fill="#b51f2c" stroke="#f2c45b" stroke-width="3">
+        <circle cx="35" cy="53" r="12"/><circle cx="63" cy="105" r="10"/><circle cx="27" cy="151" r="11"/>
+        <circle cx="965" cy="53" r="12"/><circle cx="937" cy="105" r="10"/><circle cx="973" cy="151" r="11"/>
+      </g>
+      <g fill="#f8d56b"><circle cx="20" cy="25" r="5"/><circle cx="75" cy="76" r="5"/><circle cx="40" cy="125" r="5"/><circle cx="980" cy="25" r="5"/><circle cx="925" cy="76" r="5"/><circle cx="960" cy="125" r="5"/></g>
+    </svg>
+  </div>
+  <svg class="christmas-hat" viewBox="0 0 150 130" aria-hidden="true">
+    <path d="M22 94 C17 49 46 10 86 8 C113 7 126 27 124 48 C104 42 86 58 73 85 L61 108 Z" fill="#d71925" stroke="#9d111b" stroke-width="4"/>
+    <path d="M20 90 C38 101 57 105 78 96 C98 87 111 67 125 46 L140 60 C123 95 102 119 72 122 C49 124 29 112 20 103 Z" fill="#fff" stroke="#d7dce0" stroke-width="4"/>
+    <circle cx="139" cy="59" r="13" fill="#fff" stroke="#d7dce0" stroke-width="3"/>
+  </svg>
   <img class="logo" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhqZmTLl0k6roUrM78-brPS-YfOXtnBpySaaE9GIgTjvMTUkcYd9nt5HZRtvn2cJ02iR1Kp4Z2j0SXAdtKY4ahyoj3Tah5_dDyvvqUEPwBg8SY6l0OyBvMf_KZYAThYOpxdxu4d_9azSul75JLJpGWyPtYb-zo_yrp_Xs3mWeM4oTOykVjgYSAGFxyOvnA/s1672/1001591849.png" alt="Catracho Móvil">
 </header>
 <section class="panel home-panel" id="home">
