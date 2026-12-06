@@ -623,16 +623,36 @@ function setupBusinessRegistration(){
      uploadFile=new File([selectedFile],selectedFile.name,{type:inferredMime,lastModified:selectedFile.lastModified});
     }
     if(uploadFile.size>5*1024*1024)throw new Error("El logotipo convertido supera el límite de 5 MB.");
-    // Reducir imágenes grandes en el teléfono sin perder transparencia PNG.
-    if(selectedFile.type==="image/png" && selectedFile.size>900*1024 && "createImageBitmap" in window){
+    // Reducir el logotipo antes de subirlo a Cloudinary.
+    // Se conserva GIF original para no perder su animación.
+    if(uploadFile.type!=="image/gif"){
+     let objectUrl="";
      try{
-      const bitmap=await createImageBitmap(selectedFile);
-      const scale=Math.min(1,1400/Math.max(bitmap.width,bitmap.height));
-      const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
-      const ctx=canvas.getContext("2d");ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
-      const blob=await new Promise(resolve=>canvas.toBlob(resolve,selectedFile.type==="image/png"?"image/png":"image/jpeg",0.82));
-      if(blob && blob.size<selectedFile.size)uploadFile=new File([blob],selectedFile.type==="image/png"?selectedFile.name.replace(/\.[^.]+$/,".png"):selectedFile.name.replace(/\.[^.]+$/,".jpg"),{type:blob.type});
-     }catch(compressionError){console.warn("Se enviará la imagen original:",compressionError)}
+      objectUrl=URL.createObjectURL(uploadFile);
+      const image=await new Promise((resolve,reject)=>{
+       const img=new Image();
+       img.onload=()=>resolve(img);
+       img.onerror=()=>reject(new Error("No se pudo leer la imagen para optimizarla."));
+       img.src=objectUrl;
+      });
+      const maxSide=600;
+      const scale=Math.min(1,maxSide/Math.max(image.naturalWidth,image.naturalHeight));
+      const canvas=document.createElement("canvas");
+      canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
+      canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+      const ctx=canvas.getContext("2d");
+      if(!ctx)throw new Error("No se pudo preparar la imagen.");
+      ctx.drawImage(image,0,0,canvas.width,canvas.height);
+      const optimizedBlob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",0.80));
+      if(optimizedBlob && optimizedBlob.size<uploadFile.size){
+       const optimizedName=String(uploadFile.name||"logotipo").replace(/\.[^.]+$/,"")+".webp";
+       uploadFile=new File([optimizedBlob],optimizedName,{type:"image/webp",lastModified:Date.now()});
+      }
+     }catch(compressionError){
+      console.warn("Se enviará la imagen sin optimizar:",compressionError);
+     }finally{
+      if(objectUrl)URL.revokeObjectURL(objectUrl);
+     }
     }
     $("registerLogoStatus").textContent="Subiendo logotipo…";
     if(!uploadFile || !uploadFile.size)throw new Error("El archivo seleccionado está vacío o ya no está disponible. Volvé a elegir la imagen.");
