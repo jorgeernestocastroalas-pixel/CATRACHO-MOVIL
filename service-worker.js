@@ -1,5 +1,5 @@
-const CACHE_NAME = "catracho-movil-shell-v2";
-const APP_SHELL = ["/", "/manifest.json", "/icon.svg"];
+const CACHE_NAME = "catracho-movil-shell-v3";
+const APP_SHELL = ["/manifest.json", "/icon.svg"];
 
 self.addEventListener("install", event => {
   self.skipWaiting();
@@ -21,14 +21,10 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  // Las páginas HTML siempre se consultan a la red: no servir una
+  // versión antigua del formulario desde la caché de la PWA.
   if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request).then(response => {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put("/", copy));
-        return response;
-      }).catch(() => caches.match("/") )
-    );
+    event.respondWith(fetch(request));
     return;
   }
 
