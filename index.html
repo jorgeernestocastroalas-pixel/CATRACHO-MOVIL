@@ -244,10 +244,11 @@ body.locality-modal-open{overflow:hidden}
 /* Portada inspirada en la referencia visual */
 body{background:#eaf7fc}
 .app{width:min(100%,1180px);padding:0 24px 38px}
-.home-header{position:relative;overflow:hidden;display:flex;justify-content:center;align-items:center;min-height:230px;margin:0 -24px 0;padding:18px 28px 34px;border-radius:0 0 34px 34px;background:linear-gradient(118deg,#0787c8 0%,#04b9c9 48%,#ffd447 100%);box-shadow:0 8px 24px #07558b22}
+.home-header{position:relative;overflow:hidden;display:flex;justify-content:center;align-items:center;min-height:230px;margin:0 -24px 0;padding:18px 28px 34px;border-radius:0;background:linear-gradient(118deg,#0787c8 0%,#04b9c9 48%,#ffd447 100%);box-shadow:none}\n.home-header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42px;background:linear-gradient(to bottom,rgba(255,255,255,0),#fff);pointer-events:none}
 .home-header .logo{width:min(100%,760px);max-height:230px;object-fit:contain;filter:drop-shadow(0 4px 5px #003c6340)}
 .home-panel{position:relative;isolation:isolate;margin:0 -24px 24px!important;width:calc(100% + 48px);max-width:none;padding:30px 34px 32px!important;border:0!important;border-radius:0!important;background:#fff!important;box-shadow:0 12px 30px #12324720!important}
-.home-panel::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:-30px;height:31px;background:linear-gradient(to bottom,rgba(255,255,255,0),#fff);pointer-events:none}\n.home-panel::after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:-28px;height:29px;background:linear-gradient(to bottom,#fff,rgba(232,247,253,0));pointer-events:none}
+.home-panel::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:-30px;height:31px;background:linear-gradient(to bottom,rgba(255,255,255,0),#fff);pointer-events:none}
+.home-panel::after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:-28px;height:29px;background:linear-gradient(to bottom,#fff,rgba(232,247,253,0));pointer-events:none}
 .home-panel h1{font-size:clamp(28px,4vw,42px);font-weight:850;color:#050d14;margin-bottom:10px}
 .home-panel .sub{font-size:clamp(17px,2.3vw,26px);line-height:1.35;color:#101820;margin-bottom:28px}
 .home-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:0}
