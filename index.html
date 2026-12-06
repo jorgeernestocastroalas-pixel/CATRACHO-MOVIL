@@ -45,11 +45,12 @@ header{background:transparent;border:0;border-radius:16px;padding:0;margin:0 0 1
 /* Decoración navideña temporal: guirnaldas en las esquinas y gorro sobre el isotipo */
 .home-header{position:relative}
 .christmas-garland,.christmas-hat{display:none}
-.home-header.christmas-active .christmas-garland{display:block;position:absolute;z-index:3;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+.home-header.christmas-active .christmas-garland{display:block;position:absolute;z-index:3;left:0;right:0;top:0;width:100%;height:118px;pointer-events:none;overflow:hidden}
 .christmas-garland svg{display:block;width:100%;height:100%}
-.home-header.christmas-active .christmas-hat{display:block;position:absolute;z-index:4;left:calc(50% - min(38vw,285px));top:3%;width:clamp(62px,10vw,118px);height:auto;transform:rotate(-13deg);filter:drop-shadow(0 3px 4px #07365355);pointer-events:none}
+.home-header.christmas-active .christmas-hat{display:block;position:absolute;z-index:4;left:7%;top:2px;width:clamp(72px,12vw,112px);height:auto;transform:rotate(-13deg);filter:drop-shadow(0 3px 4px #07365355);pointer-events:none}
 @media(max-width:600px){
- .home-header.christmas-active .christmas-hat{left:9%;top:2%;width:clamp(58px,17vw,88px)}
+ .home-header.christmas-active .christmas-garland{height:112px}
+ .home-header.christmas-active .christmas-hat{left:7%;top:0;width:clamp(72px,19vw,100px)}
 }
 
 .banner-zone{position:relative;left:auto;right:auto;z-index:1;display:flex;justify-content:center;align-items:center;background:rgba(191,234,255,.97);padding:0 8px;min-height:50px;height:50px;border-bottom:1px solid #79c7ed}
