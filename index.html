@@ -42,15 +42,20 @@ body.install-open{overflow:hidden}
 .app{width:min(100%,1440px);margin:auto;padding:24px 28px 44px}
 header{background:transparent;border:0;border-radius:16px;padding:0;margin:0 0 12px;box-shadow:none;overflow:visible;text-align:center}
 .logo{display:block;width:100%;height:auto;max-height:210px;object-fit:contain;object-position:center;margin:0 auto;border-radius:14px}
-/* Decoración navideña basada en el diseño proporcionado */
-.header-catracho{position:relative;overflow:hidden;background:linear-gradient(135deg,#0072ce 0%,#00a8e8 50%,#f4b41a 100%);padding:25px 15px;display:flex;justify-content:center;align-items:center}
-.guirnalda-izq,.guirnalda-der{position:absolute;top:-5px;width:130px;max-width:32vw;pointer-events:none;z-index:2}
-.guirnalda-izq{left:-5px}
-.guirnalda-der{right:-5px;transform:scaleX(-1)}
-.logo-wrapper{position:relative;display:inline-block;z-index:3}
-.logo-principal{width:240px;max-width:65vw;display:block}
-.gorro-santa{position:absolute;top:-18px;left:-12px;width:58px;transform:rotate(-18deg);pointer-events:none;z-index:4}
-@media(max-width:600px){.header-catracho{padding:25px 15px}.logo-principal{width:240px;max-width:65vw}}
+/* Decoración navideña: confinada únicamente a la cabecera */
+.navidad-catracho-banner{position:relative;overflow:hidden}
+.navidad-catracho-banner .navidad-guirnalda{position:absolute;top:0;width:140px;max-width:35vw;pointer-events:none;z-index:10;display:none}
+.navidad-catracho-banner.navidad-activa .navidad-guirnalda{display:block}
+.navidad-catracho-banner .navidad-guirnalda.izq{left:0}
+.navidad-catracho-banner .navidad-guirnalda.der{right:0;transform:scaleX(-1)}
+.navidad-logo-box{position:relative;display:inline-block;z-index:3}
+.navidad-logo-box .logo{display:block;width:min(100%,760px);max-height:230px;object-fit:contain;filter:drop-shadow(0 4px 5px #003c6340)}
+.navidad-catracho-banner .navidad-gorro{position:absolute;top:-22px;left:-14px;width:55px;max-width:22vw;transform:rotate(-15deg);pointer-events:none;z-index:11;display:none}
+.navidad-catracho-banner.navidad-activa .navidad-gorro{display:block}
+@keyframes parpadeoNavidad{0%,100%{opacity:1}50%{opacity:.4}}
+.navidad-catracho-banner.navidad-activa .navidad-guirnalda{animation:parpadeoNavidad 1.8s infinite ease-in-out}
+@media(prefers-reduced-motion:reduce){.navidad-catracho-banner.navidad-activa .navidad-guirnalda{animation:none}}
+
 
 
 .banner-zone{position:relative;left:auto;right:auto;z-index:1;display:flex;justify-content:center;align-items:center;background:rgba(191,234,255,.97);padding:0 8px;min-height:50px;height:50px;border-bottom:1px solid #79c7ed}
@@ -312,12 +317,12 @@ footer a{min-height:72px;border-radius:40px;font-size:clamp(18px,2.2vw,26px);box
 </section>
 <div class="banner-zone banner-top"><div class="banner-inner" id="bannerTop"></div></div>
 <main class="app">
-<header class="header-catracho home-header" id="homeHeader">
-  <img class="guirnalda-izq" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 190'%3E%3Cpath d='M-8 0 Q45 35 8 180' fill='none' stroke='%231b542b' stroke-width='22'/%3E%3Cpath d='M-8 0 Q45 35 8 180' fill='none' stroke='%233d803d' stroke-width='14'/%3E%3Cg fill='%23b51f2c' stroke='%23e5c45b' stroke-width='3'%3E%3Ccircle cx='25' cy='32' r='9'/%3E%3Ccircle cx='39' cy='77' r='8'/%3E%3Ccircle cx='20' cy='124' r='9'/%3E%3C/g%3E%3Cg fill='%23f8d56b'%3E%3Ccircle cx='5' cy='54' r='4'/%3E%3Ccircle cx='40' cy='105' r='4'/%3E%3Ccircle cx='5' cy='151' r='4'/%3E%3C/g%3E%3C/svg%3E" alt="" aria-hidden="true">
-  <img class="guirnalda-der" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 190'%3E%3Cpath d='M-8 0 Q45 35 8 180' fill='none' stroke='%231b542b' stroke-width='22'/%3E%3Cpath d='M-8 0 Q45 35 8 180' fill='none' stroke='%233d803d' stroke-width='14'/%3E%3Cg fill='%23b51f2c' stroke='%23e5c45b' stroke-width='3'%3E%3Ccircle cx='25' cy='32' r='9'/%3E%3Ccircle cx='39' cy='77' r='8'/%3E%3Ccircle cx='20' cy='124' r='9'/%3E%3C/g%3E%3Cg fill='%23f8d56b'%3E%3Ccircle cx='5' cy='54' r='4'/%3E%3Ccircle cx='40' cy='105' r='4'/%3E%3Ccircle cx='5' cy='151' r='4'/%3E%3C/g%3E%3C/svg%3E" alt="" aria-hidden="true">
-  <div class="logo-wrapper">
-    <img class="gorro-santa" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 90'%3E%3Cpath d='M10 66 Q12 20 56 5 Q82 0 86 34 Q59 29 40 70Z' fill='%23d71925' stroke='%239d111b' stroke-width='3'/%3E%3Cpath d='M7 63 Q38 82 87 29 L96 42 Q59 91 16 78Z' fill='white' stroke='%23ddd' stroke-width='3'/%3E%3Ccircle cx='91' cy='32' r='9' fill='white'/%3E%3C/svg%3E" alt="" aria-hidden="true">
-    <img class="logo-principal logo" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhqZmTLl0k6roUrM78-brPS-YfOXtnBpySaaE9GIgTjvMTUkcYd9nt5HZRtvn2cJ02iR1Kp4Z2j0SXAdtKY4ahyoj3Tah5_dDyvvqUEPwBg8SY6l0OyBvMf_KZYAThYOpxdxu4d_9azSul75JLJpGWyPtYb-zo_yrp_Xs3mWeM4oTOykVjgYSAGFxyOvnA/s1672/1001591849.png" alt="Catracho Móvil">
+<header class="navidad-catracho-banner home-header" id="homeHeader">
+  <img class="navidad-guirnalda izq" src="assets/navidad-guirnalda.svg" alt="" aria-hidden="true">
+  <img class="navidad-guirnalda der" src="assets/navidad-guirnalda.svg" alt="" aria-hidden="true">
+  <div class="navidad-logo-box">
+    <img class="navidad-gorro" src="assets/navidad-gorro.svg" alt="" aria-hidden="true">
+    <img class="logo" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhqZmTLl0k6roUrM78-brPS-YfOXtnBpySaaE9GIgTjvMTUkcYd9nt5HZRtvn2cJ02iR1Kp4Z2j0SXAdtKY4ahyoj3Tah5_dDyvvqUEPwBg8SY6l0OyBvMf_KZYAThYOpxdxu4d_9azSul75JLJpGWyPtYb-zo_yrp_Xs3mWeM4oTOykVjgYSAGFxyOvnA/s1672/1001591849.png" alt="Catracho Móvil">
   </div>
 </header>
 <section class="panel home-panel" id="home">
@@ -993,7 +998,7 @@ init();setupPWAInstall();
 // La decoración navideña se activa automáticamente en diciembre y desaparece en enero.
 (function(){
  const header=document.getElementById("homeHeader");
- if(header && new Date().getMonth()===11) header.classList.add("christmas-active");
+ if(header && new Date().getMonth()===11) header.classList.add("navidad-activa");
 })();
 if("serviceWorker" in navigator){window.addEventListener("load",async()=>{try{const registration=await navigator.serviceWorker.register("/service-worker.js",{updateViaCache:"none"});await registration.update();}catch(error){console.warn("No se pudo actualizar el service worker:",error)}})}
 </script>
