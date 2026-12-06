@@ -611,7 +611,42 @@ function setupBusinessRegistration(){
      }catch(compressionError){console.warn("Se enviará la imagen original:",compressionError)}
     }
     $("registerLogoStatus").textContent="Subiendo logotipo…";
-    const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]||"");reader.onerror=()=>reject(new Error("No se pudo leer la imagen seleccionada."));reader.readAsDataURL(uploadFile)});
+    const base64=await (async(file)=>{
+     if(!file || !file.size)throw new Error("El archivo seleccionado está vacío o ya no está disponible. Volvé a elegir la imagen.");
+     // Método principal: FileReader. Si Android/navegador no puede leer
+     // el archivo desde el selector, se intenta leerlo como ArrayBuffer.
+     try{
+      const dataUrl=await new Promise((resolve,reject)=>{
+       const reader=new FileReader();
+       reader.onload=()=>resolve(String(reader.result||""));
+       reader.onerror=()=>reject(reader.error||new Error("FileReader no pudo acceder al archivo."));
+       reader.onabort=()=>reject(new Error("La lectura del archivo fue cancelada."));
+       reader.readAsDataURL(file);
+      });
+      const encoded=dataUrl.slice(dataUrl.indexOf(",")+1);
+      if(encoded)return encoded;
+      throw new Error("El navegador devolvió una imagen vacía.");
+     }catch(readError){
+      console.warn("Falló FileReader; se probará ArrayBuffer:",readError);
+      if(typeof file.arrayBuffer!=="function")throw new Error("El navegador no pudo leer la imagen. Volvé a seleccionarla o probá con JPG o PNG.");
+      try{
+       const buffer=await file.arrayBuffer();
+       const bytes=new Uint8Array(buffer);
+       if(!bytes.length)throw new Error("El archivo no contiene datos.");
+       let binary="";
+       const chunkSize=0x8000;
+       for(let offset=0;offset<bytes.length;offset+=chunkSize){
+        binary+=String.fromCharCode.apply(null,bytes.subarray(offset,Math.min(offset+chunkSize,bytes.length)));
+       }
+       const encoded=btoa(binary);
+       if(!encoded)throw new Error("No se pudo convertir la imagen.");
+       return encoded;
+      }catch(bufferError){
+       console.error("También falló ArrayBuffer:",bufferError);
+       throw new Error("El navegador no pudo leer el archivo seleccionado. Cerrá el selector, volvé a elegir la imagen y, si persiste, probá guardarla primero en el teléfono como JPG o PNG.");
+      }
+     }
+    })(uploadFile);
     const requestId="cm_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,12);
     const postBody=JSON.stringify({requestId,fileName:uploadFile.name,mimeType:uploadFile.type,base64});
     // El envío POST se realiza una sola vez dentro del proceso de espera,
