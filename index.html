@@ -418,7 +418,7 @@ footer a{min-height:72px;border-radius:40px;font-size:clamp(18px,2.2vw,26px);box
 </div>
 <script>
 const NEGOCIOS_API="https://script.google.com/macros/s/AKfycbwv3dNNHCJMahdOsr1vVRaLpEQDxAwcDHSG_oJ74HMxBKeVkVFn657Y8TDVLWIa8gCi0A/exec";
-const IMAGE_UPLOAD_API="https://script.google.com/macros/s/AKfycbxDlFeZs5qHrU1Drbp8ACpA8kYpk92Bn9xq-sB2uxv8zoAURTmXErWbA4Sd73qBUAe/exec";
+const IMAGE_UPLOAD_API="https://script.google.com/macros/s/AKfycbyOhTnAJxIgxxl0oUYwr30mvUhrHrnaeMOlunLlOYWbkgRW7t8_qfNBLy4iUxZO2uG-/exec";
 const CFG={
   adminWhatsApp:"50488362713",
   adminMessage:"Hola, quiero anunciar mi negocio en Catracho Móvil.",
@@ -684,8 +684,18 @@ function setupBusinessRegistration(){
    let result=null;
    try{result=JSON.parse(body)}catch(_){}
    if(!response.ok||!result||result.success!==true)throw new Error(result&&result.error?result.error:"El servidor no confirmó que el registro se guardó. No vuelvas a enviarlo todavía; contactanos para verificarlo.");
+   let logoSaved=true;
+   if(logoUrl.value){
+    const imagePayload=new URLSearchParams();
+    imagePayload.set("logotipoUrl",logoUrl.value);
+    const imageResponse=await fetch(IMAGE_UPLOAD_API,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:imagePayload.toString(),redirect:"follow"});
+    const imageBody=await imageResponse.text();
+    let imageResult=null;
+    try{imageResult=JSON.parse(imageBody)}catch(_){}
+    if(!imageResponse.ok||!imageResult||imageResult.success!==true){logoSaved=false;console.error("Registro guardado, pero no se confirmó el logotipo:",imageBody);}
+   }
    form.reset();$("descriptionCount").textContent="0";$("registerLogoStatus").textContent="";logoUrl.value="";
-   status.textContent="¡Solicitud recibida! Tu negocio quedó pendiente de revisión. Te contactaremos cuando sea aprobado.";
+   status.textContent=logoSaved?"¡Solicitud recibida! Tu negocio quedó pendiente de revisión. Te contactaremos cuando sea aprobado.":"¡Solicitud recibida! El negocio quedó pendiente de revisión, pero no pudimos confirmar el guardado del logotipo. Necesitamos revisar esa imagen.";
    gtag("event","business_registration_submitted",{department:payload.get("departamento"),category:payload.get("categoria")});
   }catch(error){
    status.textContent=error&&error.name==="AbortError"
