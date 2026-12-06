@@ -624,7 +624,7 @@ function setupBusinessRegistration(){
     }
     if(uploadFile.size>5*1024*1024)throw new Error("El logotipo convertido supera el límite de 5 MB.");
     // Reducir imágenes grandes en el teléfono sin perder transparencia PNG.
-    if(selectedFile.type!=="image/gif" && selectedFile.size>900*1024 && "createImageBitmap" in window){
+    if(selectedFile.type==="image/png" && selectedFile.size>900*1024 && "createImageBitmap" in window){
      try{
       const bitmap=await createImageBitmap(selectedFile);
       const scale=Math.min(1,1400/Math.max(bitmap.width,bitmap.height));
