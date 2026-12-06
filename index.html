@@ -286,15 +286,6 @@ footer a{min-height:72px;border-radius:40px;font-size:clamp(18px,2.2vw,26px);box
 @media(max-width:600px){.home-footer{gap:10px;margin:20px 0 16px}.home-footer a{min-height:68px;padding:8px 9px;gap:7px;font-size:clamp(14px,3.8vw,19px)}.home-footer svg{width:38px;height:38px;flex-basis:38px}}
 @media(max-width:360px){.home-footer a{font-size:13px;gap:5px;padding:7px 5px}.home-footer svg{width:32px;height:32px;flex-basis:32px}}
 
-
-/* Guirnalda navideña completa: se limita al encabezado y no modifica el logo. */
-header.home-header.cm-navidad-activa{position:relative;overflow:visible}
-.cm-navidad-guirnalda{position:absolute;top:-7px;left:0;width:100%;height:clamp(48px,9vw,82px);z-index:3;pointer-events:none;overflow:visible}
-.cm-navidad-guirnalda .cm-luz-dorada{animation:cmBrilloLuz 1.7s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
-.cm-navidad-guirnalda .cm-luz-dorada:nth-of-type(3n){animation-delay:.55s}
-.cm-navidad-guirnalda .cm-luz-dorada:nth-of-type(3n+1){animation-delay:1s}
-@keyframes cmBrilloLuz{from{opacity:.45;filter:drop-shadow(0 0 1px #ffd447)}to{opacity:1;filter:drop-shadow(0 0 6px #ffd447)}}
-@media(prefers-reduced-motion:reduce){.cm-navidad-guirnalda .cm-luz-dorada{animation:none}}
 </style>
 </head>
 <body>
@@ -910,8 +901,7 @@ function mountAdsterra(container,scaled=true){
  container.style.display="flex";container.style.justifyContent="center";container.style.alignItems="center";container.style.width="100%";
  container.style.height=height+"px";container.style.minHeight=height+"px";container.style.maxHeight=height+"px";
  const frame=document.createElement("iframe");frame.width=String(width);frame.height=String(height);frame.title="Publicidad";frame.scrolling="no";frame.style.display="block";frame.style.width="320px";frame.style.height="50px";frame.style.maxWidth="100%";frame.style.border="0";frame.style.flex="0 0 320px";
- frame.srcdoc='<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;width:'+width+'px;height:'+height+'px;overflow:hidden">
-</body></html>';
+ frame.srcdoc='<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;width:'+width+'px;height:'+height+'px;overflow:hidden"></body></html>';
  frame.addEventListener("load",()=>{try{const doc=frame.contentDocument;if(!doc)return;const options=doc.createElement("script");options.textContent="var atOptions = "+JSON.stringify({key,format:"iframe",height,width,params:{}})+";";const ad=doc.createElement("script");ad.async=true;ad.setAttribute("data-cfasync","false");ad.src=CFG.adsterraSrcBase+key;doc.head.appendChild(options);doc.body.appendChild(ad)}catch(error){console.warn("No se pudo iniciar el anuncio:",error)}},{once:true});
  container.appendChild(frame)
 }
@@ -986,33 +976,5 @@ async function init(){
 init();setupPWAInstall();
 if("serviceWorker" in navigator){window.addEventListener("load",async()=>{try{const registration=await navigator.serviceWorker.register("/service-worker.js",{updateViaCache:"none"});await registration.update();}catch(error){console.warn("No se pudo actualizar el service worker:",error)}})}
 </script>
-
-<script>
-(function(){
-  function activarDecoracionNavidena(){
-    if(new Date().getMonth()!==11)return;
-    var header=document.querySelector('header.home-header');
-    if(!header||header.querySelector('.cm-navidad-guirnalda'))return;
-    header.classList.add('cm-navidad-activa');
-    var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-    svg.setAttribute('viewBox','0 0 1000 100');
-    svg.setAttribute('preserveAspectRatio','none');
-    svg.setAttribute('aria-hidden','true');
-    svg.setAttribute('focusable','false');
-    svg.setAttribute('class','cm-navidad-guirnalda');
-    svg.innerHTML=
-      '<path d="M4 13 Q250 77 500 24 Q750 77 996 13" fill="none" stroke="#174b2d" stroke-width="13" stroke-linecap="round"/>'+
-      '<path d="M4 13l-2 28 22-20-3 34 27-24-5 34 30-26-8 31 31-25-8 30 34-24-8 27 37-23-8 25 42-22-7 22 46-19-5 20 52-17-3 18 59-16 0 17 65-13 3 15 67-12 4 14 69-10 7 13 70-8 8 12 70-6 9 11 70-5 10 10 68-4 11 9 66-5 12 10 62-7 11 12 57-10 9 14 52-14 7 16 46-17 5 18 39-20 2 20 32-23-1 22 25-25-4 23 19-26-7 24 14-25-10 23 9-24-12 21 6-23-14 18 4-21-15 15 2-19-15 12 0-17-15 9-2-15-14 7-4-13-13 5-6-11-12 4-7-9-11 3-9-7-10 2-10-5-9 1-11-3-8 0-12-1-7-1-13 0-6-2-14 1-5-15 2-4-16 3-3-17 4-2-18 5-1-19 6 0-20 7 1-21 8 2-22 9 3-23 10 4-24 11 5-25 12 6-26 13 7-27 14 8-28 15 9-29 16" fill="none" stroke="#247348" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".98"/>'+
-      '<g fill="#c62828" stroke="#ffe0b2" stroke-width="4">'+
-      '<circle cx="55" cy="27" r="9"/><circle cx="145" cy="47" r="9"/><circle cx="245" cy="63" r="9"/><circle cx="355" cy="64" r="9"/><circle cx="465" cy="34" r="9"/><circle cx="535" cy="34" r="9"/><circle cx="645" cy="64" r="9"/><circle cx="755" cy="63" r="9"/><circle cx="855" cy="47" r="9"/><circle cx="945" cy="27" r="9"/></g>'+
-      '<g fill="#ffd447">'+
-      '<circle class="cm-luz-dorada" cx="95" cy="36" r="5"/><circle class="cm-luz-dorada" cx="195" cy="56" r="5"/><circle class="cm-luz-dorada" cx="300" cy="65" r="5"/><circle class="cm-luz-dorada" cx="410" cy="49" r="5"/><circle class="cm-luz-dorada" cx="500" cy="26" r="5"/><circle class="cm-luz-dorada" cx="590" cy="49" r="5"/><circle class="cm-luz-dorada" cx="700" cy="65" r="5"/><circle class="cm-luz-dorada" cx="805" cy="56" r="5"/><circle class="cm-luz-dorada" cx="905" cy="36" r="5"/></g>';
-    header.appendChild(svg);
-  }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',activarDecoracionNavidena,{once:true});
-  else activarDecoracionNavidena();
-})();
-</script>
-
 </body>
 </html>
