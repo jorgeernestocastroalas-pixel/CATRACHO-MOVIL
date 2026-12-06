@@ -912,38 +912,6 @@ function mountAdsterra(container,scaled=true){
  container.style.height=height+"px";container.style.minHeight=height+"px";container.style.maxHeight=height+"px";
  const frame=document.createElement("iframe");frame.width=String(width);frame.height=String(height);frame.title="Publicidad";frame.scrolling="no";frame.style.display="block";frame.style.width="320px";frame.style.height="50px";frame.style.maxWidth="100%";frame.style.border="0";frame.style.flex="0 0 320px";
  frame.srcdoc='<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;width:'+width+'px;height:'+height+'px;overflow:hidden">
-<script>
-(function(){
-  function activarDecoracionNavidena(){
-    if(new Date().getMonth()!==11)return;
-    var header=document.querySelector('header.home-header');
-    if(!header||header.querySelector('.cm-navidad-guirnalda'))return;
-    header.classList.add('cm-navidad-activa');
-    var dibujo='<path d="M5 8 Q34 3 60 28 T150 42" stroke="#174f32" stroke-width="7" fill="none" stroke-linecap="round"/>'+
-      '<path d="M12 10l-7 15 17-8-12 20 24-13-8 22 27-16-7 22 25-17-3 20 28-17-1 17 27-16" stroke="#247348" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'+
-      '<path d="M25 15l-4 11m28-2l-5 12m31-4l-4 13m29-8l-3 13m27-9l-2 12" stroke="#3f8a55" stroke-width="3" stroke-linecap="round"/>'+
-      '<circle cx="35" cy="17" r="5" fill="#c62828" stroke="#f6d7a7" stroke-width="1.5"/>'+
-      '<circle cx="72" cy="33" r="5" fill="#c62828" stroke="#f6d7a7" stroke-width="1.5"/>'+
-      '<circle cx="111" cy="39" r="5" fill="#c62828" stroke="#f6d7a7" stroke-width="1.5"/>'+
-      '<circle class="cm-luz-dorada" cx="18" cy="8" r="3" fill="#ffd447"/>'+
-      '<circle class="cm-luz-dorada" cx="57" cy="23" r="3" fill="#ffd447"/>'+
-      '<circle class="cm-luz-dorada" cx="94" cy="35" r="3" fill="#ffd447"/>'+
-      '<circle class="cm-luz-dorada" cx="137" cy="42" r="3" fill="#ffd447"/>';
-    ['cm-navidad-izquierda','cm-navidad-derecha'].forEach(function(clase){
-      var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-      svg.setAttribute('viewBox','0 0 155 65');
-      svg.setAttribute('aria-hidden','true');
-      svg.setAttribute('focusable','false');
-      svg.setAttribute('class','cm-navidad-guirnalda '+(clase==='cm-navidad-derecha'?'cm-navidad-derecha':''));
-      svg.innerHTML=dibujo;
-      header.appendChild(svg);
-    });
-  }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',activarDecoracionNavidena,{once:true});
-  else activarDecoracionNavidena();
-})();
-</script>
-
 </body></html>';
  frame.addEventListener("load",()=>{try{const doc=frame.contentDocument;if(!doc)return;const options=doc.createElement("script");options.textContent="var atOptions = "+JSON.stringify({key,format:"iframe",height,width,params:{}})+";";const ad=doc.createElement("script");ad.async=true;ad.setAttribute("data-cfasync","false");ad.src=CFG.adsterraSrcBase+key;doc.head.appendChild(options);doc.body.appendChild(ad)}catch(error){console.warn("No se pudo iniciar el anuncio:",error)}},{once:true});
  container.appendChild(frame)
@@ -1019,5 +987,38 @@ async function init(){
 init();setupPWAInstall();
 if("serviceWorker" in navigator){window.addEventListener("load",async()=>{try{const registration=await navigator.serviceWorker.register("/service-worker.js",{updateViaCache:"none"});await registration.update();}catch(error){console.warn("No se pudo actualizar el service worker:",error)}})}
 </script>
+
+<script>
+(function(){
+  function activarDecoracionNavidena(){
+    if(new Date().getMonth()!==11)return;
+    var header=document.querySelector('header.home-header');
+    if(!header||header.querySelector('.cm-navidad-guirnalda'))return;
+    header.classList.add('cm-navidad-activa');
+    var dibujo='<path d="M5 8 Q34 3 60 28 T150 42" stroke="#174f32" stroke-width="7" fill="none" stroke-linecap="round"/>'+
+      '<path d="M12 10l-7 15 17-8-12 20 24-13-8 22 27-16-7 22 25-17-3 20 28-17-1 17 27-16" stroke="#247348" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'+
+      '<path d="M25 15l-4 11m28-2l-5 12m31-4l-4 13m29-8l-3 13m27-9l-2 12" stroke="#3f8a55" stroke-width="3" stroke-linecap="round"/>'+
+      '<circle cx="35" cy="17" r="5" fill="#c62828" stroke="#f6d7a7" stroke-width="1.5"/>'+
+      '<circle cx="72" cy="33" r="5" fill="#c62828" stroke="#f6d7a7" stroke-width="1.5"/>'+
+      '<circle cx="111" cy="39" r="5" fill="#c62828" stroke="#f6d7a7" stroke-width="1.5"/>'+
+      '<circle class="cm-luz-dorada" cx="18" cy="8" r="3" fill="#ffd447"/>'+
+      '<circle class="cm-luz-dorada" cx="57" cy="23" r="3" fill="#ffd447"/>'+
+      '<circle class="cm-luz-dorada" cx="94" cy="35" r="3" fill="#ffd447"/>'+
+      '<circle class="cm-luz-dorada" cx="137" cy="42" r="3" fill="#ffd447"/>';
+    ['izquierda','derecha'].forEach(function(lado){
+      var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      svg.setAttribute('viewBox','0 0 155 65');
+      svg.setAttribute('aria-hidden','true');
+      svg.setAttribute('focusable','false');
+      svg.setAttribute('class','cm-navidad-guirnalda'+(lado==='derecha'?' cm-navidad-derecha':''));
+      svg.innerHTML=dibujo;
+      header.appendChild(svg);
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',activarDecoracionNavidena,{once:true});
+  else activarDecoracionNavidena();
+})();
+</script>
+
 </body>
 </html>
