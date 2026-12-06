@@ -333,7 +333,7 @@ footer a{min-height:72px;border-radius:40px;font-size:clamp(18px,2.2vw,26px);box
     <label>WhatsApp del negocio *<input name="whatsapp" required type="tel" inputmode="tel" maxlength="25" placeholder="Ej. 9999-9999"></label>
     <label>Categoría *<input name="categoria" required maxlength="70" placeholder="Ej. Restaurante, ropa, belleza"></label>
     <label>Descripción breve del negocio *<textarea name="descripcion breve" required maxlength="100" rows="3" placeholder="Contanos brevemente qué ofrece tu negocio (máximo 100 caracteres)."></textarea><small><span id="descriptionCount">0</span>/100 caracteres</small></label>
-    <label>Logotipo del negocio (opcional)<input id="registerLogoFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><small>Elegí una imagen JPG, PNG, WEBP o GIF desde tu teléfono. Máximo 5 MB.</small></label>
+    <label>Logotipo del negocio (opcional)<input id="registerLogoFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,.heic,.heif"><small>Elegí una imagen JPG, PNG, WEBP o GIF desde tu teléfono. Máximo 5 MB.</small></label>
     <input type="hidden" name="logotipo url" id="registerLogoUrl" value="">
     <p class="status" id="registerLogoStatus" aria-live="polite"></p>
     <input type="hidden" name="tipo de ficha" value="GRATUITA">
@@ -596,9 +596,33 @@ function setupBusinessRegistration(){
    const selectedFile=logoFile.files&&logoFile.files[0];
    if(selectedFile){
     if(selectedFile.size>5*1024*1024)throw new Error("El logotipo supera el límite de 5 MB.");
-    if(!["image/jpeg","image/png","image/webp","image/gif"].includes(selectedFile.type))throw new Error("Formato no permitido. Elegí JPG, PNG, WEBP o GIF.");
     $("registerLogoStatus").textContent="Preparando imagen…";
+    const fileNameLower=String(selectedFile.name||"").toLowerCase();
+    const isHeic=/\.(heic|heif)$/.test(fileNameLower)||["image/heic","image/heif","image/heic-sequence","image/heif-sequence"].includes(String(selectedFile.type||"").toLowerCase());
     let uploadFile=selectedFile;
+    if(isHeic){
+     try{
+      if(!("createImageBitmap" in window))throw new Error("Este navegador no puede convertir HEIC.");
+      const bitmap=await createImageBitmap(selectedFile);
+      const canvas=document.createElement("canvas");canvas.width=bitmap.width;canvas.height=bitmap.height;
+      const ctx=canvas.getContext("2d");if(!ctx)throw new Error("No se pudo preparar la conversión.");
+      ctx.drawImage(bitmap,0,0);bitmap.close();
+      const jpg=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.88));
+      if(!jpg)throw new Error("El navegador no pudo convertir la foto HEIC.");
+      const jpgName=String(selectedFile.name||"logotipo").replace(/\.(heic|heif)$/i,"")+".jpg";
+      uploadFile=new File([jpg],jpgName,{type:"image/jpeg",lastModified:Date.now()});
+     }catch(conversionError){
+      console.warn("No se pudo convertir HEIC en este navegador:",conversionError);
+      throw new Error("Tu foto está en formato HEIC/HEIF y este navegador no pudo convertirla. Guardala como JPG desde la galería del teléfono y volvé a seleccionarla.");
+     }
+    }else if(!["image/jpeg","image/png","image/webp","image/gif"].includes(String(selectedFile.type||"").toLowerCase())){
+     const ext=(fileNameLower.match(/\.([a-z0-9]+)$/)||[])[1]||"";
+     const mimeByExtension={jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",gif:"image/gif"};
+     const inferredMime=mimeByExtension[ext];
+     if(!inferredMime)throw new Error("No se pudo identificar el formato de la foto. Elegí un archivo JPG, PNG, WEBP o GIF.");
+     uploadFile=new File([selectedFile],selectedFile.name,{type:inferredMime,lastModified:selectedFile.lastModified});
+    }
+    if(uploadFile.size>5*1024*1024)throw new Error("El logotipo convertido supera el límite de 5 MB.");
     // Reducir imágenes grandes en el teléfono sin perder transparencia PNG.
     if(selectedFile.type!=="image/gif" && selectedFile.size>900*1024 && "createImageBitmap" in window){
      try{
