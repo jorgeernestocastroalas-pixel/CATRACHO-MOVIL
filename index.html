@@ -797,7 +797,7 @@ function showModalBusinesses(name,category){
  content.appendChild(list);content.scrollTop=0;
  gtag("event","select_category",{category,locality:name});
 }
-function selectLocality(name,category=""){closeLocalityModal();$("domiciliosAd").classList.add("hidden");$("localitiesAd").classList.add("hidden");$("categoriesAd").classList.add("hidden");selectedLocality=name;selectedCategory=category;gtag("event","select_locality",{locality:name});$("currentLocality").textContent=name;$("directory").classList.remove("hidden");renderCategories();if(category)renderResults();else $("results").classList.add("hidden");updateBanners();$("directory").scrollIntoView({behavior:"smooth",block:"start"})}
+function selectLocality(name,category=""){closeLocalityModal();$("domiciliosAd").classList.add("hidden");$("localitiesAd").classList.add("hidden");$("categoriesAd").classList.add("hidden");selectedLocality=name;selectedCategory=category;gtag("event","select_locality",{locality:name});$("currentLocality").textContent=name;$("directory").classList.remove("hidden");renderCategories();if(category)renderResults();else $("results").classList.add("hidden");updateBanners();syncHomeSticky();$("directory").scrollIntoView({behavior:"smooth",block:"start"})}
 function renderCategories(){
  $("categoriesAd").classList.add("hidden");
  const cats=[...new Set(businesses.filter(b=>validNow(b)&&inLocality(b,selectedLocality)).map(b=>b.categoria).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es",{sensitivity:"base"}));
