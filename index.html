@@ -33,12 +33,13 @@ button,input{font:inherit}
 .app{width:min(100%,1440px);margin:auto;padding:24px 28px 44px}
 header{background:transparent;border:0;border-radius:16px;padding:0;margin:0 0 12px;box-shadow:none;overflow:visible;text-align:center}
 .logo{display:block;width:100%;height:auto;max-height:210px;object-fit:contain;object-position:center;margin:0 auto;border-radius:14px}
-.banner-zone{position:relative;left:auto;right:auto;z-index:1;display:flex;justify-content:center;align-items:center;background:rgba(191,234,255,.97);padding:0 8px;min-height:50px;height:50px;border-bottom:1px solid #79c7ed}
-.banner-top{top:auto}
+.banner-zone{position:fixed;top:0;left:0;right:0;z-index:230;display:flex;justify-content:center;align-items:center;background:rgba(191,234,255,.98);padding:0 8px;min-height:50px;height:50px;border-bottom:1px solid #79c7ed;box-shadow:0 3px 12px #07365318}
+.banner-top{top:0}
+.banner-placeholder{width:min(100%,728px);height:38px;display:flex;align-items:center;justify-content:center;border:1px dashed #0878bd;border-radius:7px;background:linear-gradient(110deg,#eaf8ff,#fff);color:#07558b;font-size:clamp(13px,3.2vw,17px);font-weight:900;letter-spacing:.12em;text-align:center}
 .banner-inner{width:min(100%,400px);height:50px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .banner-inner img{display:block;width:auto;max-width:100%;height:auto;max-height:50px;object-fit:contain;cursor:pointer}
 .banner-inner iframe{border:0;width:320px;height:50px;max-width:100%;max-height:50px}
-body{padding-top:0;padding-bottom:0}
+body{padding-top:50px;padding-bottom:0}
 .home-sticky{position:fixed;left:50%;bottom:0;z-index:210;transform:translateX(-50%);width:min(320px,100vw);height:50px;display:flex;justify-content:center;align-items:center;background:#eaf7fc;border:1px solid #79c7ed;border-bottom:0;box-shadow:0 -4px 14px #07365322}.home-sticky.hidden{display:none!important}.home-sticky .banner-inner{width:320px;max-width:100%;height:50px}.home-sticky-close{position:absolute;right:2px;top:2px;z-index:2;width:22px;height:22px;padding:0;border:1px solid #ffffff;border-radius:50%;background:#073653;color:#fff;font-size:17px;line-height:18px;font-weight:800;cursor:pointer;box-shadow:0 1px 4px #0005}
 .panel{background:rgba(255,255,255,.30);border:3px solid #fff;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 4px 14px rgba(6,70,106,.14);scroll-margin-top:60px}
 h1,h2,h3,p{margin-top:0}
@@ -890,7 +891,10 @@ function bannerElement(container,banner){
 }
 function startBannerRotation(containerId,position){
  const container=$(containerId);let index=0,timer=null;const clients=campaigns.filter(b=>bannerMatches(b,position));const showAd=()=>mountAdsterra(container);
- if(!clients.length){showAd();return null}
+ if(!clients.length){
+  if(position==="SUPERIOR"){container.innerHTML='<div class="banner-placeholder">ANÚNCIATE AQUÍ</div>';return null}
+  showAd();return null
+ }
  const items=[...clients,{__adsterra:true}];const rotate=()=>{const item=items[index%items.length];index++;if(item.__adsterra)showAd();else bannerElement(container,item)};
  rotate();if(items.length>1)timer=setInterval(rotate,CFG.rotationMs);return timer
 }
