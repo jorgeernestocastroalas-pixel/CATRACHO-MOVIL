@@ -892,7 +892,7 @@ function bannerElement(container,banner){
 function startBannerRotation(containerId,position){
  const container=$(containerId);let index=0,timer=null;const clients=campaigns.filter(b=>bannerMatches(b,position));const showAd=()=>mountAdsterra(container);
  if(!clients.length){
-  if(position==="SUPERIOR"){container.innerHTML='<div class="banner-placeholder">ANÚNCIATE AQUÍ</div>';return null}
+  if(position==="SUPERIOR"){container.innerHTML="";return null}
   showAd();return null
  }
  const items=[...clients,{__adsterra:true}];const rotate=()=>{const item=items[index%items.length];index++;if(item.__adsterra)showAd();else bannerElement(container,item)};
